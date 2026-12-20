@@ -79,8 +79,23 @@ def test_read_returns_none_without_managed_club(monkeypatch):
     assert fms.read('x.fm', {}, 'X') is None
 
 def test_contract_record_converts_wage_to_eur():
-    assert fms.contract_record(NS(wage=4008, end=datetime.date(2027, 6, 30))) == {'wage_week': 4666, 'end': '2027-06-30'}
-    assert fms.contract_record(NS(wage=None, end=None)) == {'wage_week': None, 'end': None}
+    assert fms.contract_record(NS(wage=4008, end=datetime.date(2027, 6, 30))) == \
+        {'wage_week': 4666, 'end': '2027-06-30', 'start': None, 'youth': False}
+    assert fms.contract_record(NS(wage=None, end=None)) == {'wage_week': None, 'end': None, 'start': None, 'youth': False}
+
+
+def test_contract_record_carries_start_and_youth_contract():
+    youth = NS(label=NS(name='YOUTH'), raw=3)
+    full = NS(label=NS(name='FULL_TIME'), raw=1)
+    r = fms.contract_record(NS(wage=10, end=None, start=datetime.date(2026, 7, 10), kind=youth))
+    assert (r['start'], r['youth']) == ('2026-07-10', True)
+    assert fms.contract_record(NS(wage=10, end=None, start=None, kind=full))['youth'] is False
+    assert fms.contract_record(NS(wage=10, end=None, start=None, kind=None))['youth'] is False
+
+
+def test_player_record_carries_club_join_date():
+    assert fms.player_record(player(club_join_date=datetime.date(2026, 8, 17)))['joined'] == '2026-08-17'
+    assert fms.player_record(player())['joined'] is None
 
 
 def test_every_hidden_attribute_lands_at_its_own_index():

@@ -77,7 +77,8 @@ def player_record(p, nat_db=None):
     nid = getattr(p, 'nation_id', None)
     nat = nat_db.get(nid) if nat_db and nid is not None else None
     club = 0 if p.club_uid is None else _club_id(p.club_uid)       # None = vereinslos
-    return dict(id=p.uid, name=(p.name or '').strip() or f'#{p.uid}', dob=p.birth_date, club=club,
+    joined = getattr(p, 'club_join_date', None)
+    return dict(joined=joined.isoformat() if joined else None,id=p.uid, name=(p.name or '').strip() or f'#{p.uid}', dob=p.birth_date, club=club,
                 first=(getattr(p, 'first_name', None) or '').strip(), last=(getattr(p, 'last_name', None) or '').strip(),
                 loan_parent=_club_id(getattr(p, 'loan_parent_club_uid', None)),
                 ca=ca, pa=pa, pos=[_val(p.positions, f, 1) for f in _POS_FIELDS], attrs=attrs, pers=pers,
@@ -106,9 +107,13 @@ def comps_from_fixtures(fixtures, comp_db, cnames):
 
 
 def contract_record(c):
-    """Vertrag: Wochengehalt von GBP nach EUR, Ende als ISO-Text."""
+    """Vertrag: Wochengehalt von GBP nach EUR, Beginn und Ende als ISO-Text, youth = Jugendvertrag."""
+    start = getattr(c, 'start', None)
+    label = getattr(getattr(c, 'kind', None), 'label', None)
     return dict(wage_week=None if c.wage is None else round(c.wage * GBP_TO_EUR),
-                end=c.end.isoformat() if c.end else None)
+                end=c.end.isoformat() if c.end else None,
+                start=start.isoformat() if start else None,
+                youth=getattr(label, 'name', None) == 'YOUTH')
 
 
 def pick_own_club(managed, club_name):

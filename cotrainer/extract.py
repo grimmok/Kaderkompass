@@ -1114,11 +1114,33 @@ def club_diff(club, my_id, club_map, from_fms):
     return max(club_rep_diff(club, my_id, club_map), REP_DIFF_MIN)
 
 
-def player_willingness(pl, my_id, club_map, from_fms, years_left, age):
-    """Wechselchance eines fremden Spielers (None für eigene); nutzt keine Spielerqualität."""
+def player_willingness(pl, my_id, club_map, from_fms, years_left, age, recent=False):
+    """Wechselchance eines fremden Spielers (None für eigene); nutzt keine Spielerqualität.
+    recent: erst kürzlich zu seinem Verein gewechselt, dann lehnt er im Spiel jeden Wechsel ab (RECENT_WILL)."""
     if pl['club'] == my_id:
         return None
+    if recent:
+        return RECENT_WILL
     return willingness_score(club_diff(pl['club'], my_id, club_map, from_fms), pl['club'] == 0, years_left, age)
+
+
+# Sperre nach einem Wechsel, im Spiel abgeglichen (Osijek, 19.7.2026): Spieler, die vor 20 bis 184 Tagen zu ihrem
+# Verein kamen, lehnen ab („erst kürzlich zu seinem neuen Verein gewechselt“); nach 264 und 377 Tagen nicht mehr.
+# Die Grenze liegt dazwischen; 225 Tage ist die Mitte.
+RECENT_JOIN_DAYS = 225
+RECENT_WILL = 3
+
+
+def recently_joined(start, joined, youth, game_date):
+    """Erst kürzlich zum Verein gewechselt? start: Vertragsbeginn, joined: club_join_date von fmsave (beide ISO-Text).
+    Kein Wechsel sind Jugendverträge (eigener Nachwuchs: Posavec, Luzi verhandeln) und Verlängerungen (joined vor
+    start: Šimić, im Verein seit 2022). joined hinter start kommt bei Wechseln zum Saisonstart vor (Kravtsov)."""
+    if not start or not joined or youth:
+        return False
+    s, j = datetime.date.fromisoformat(start), datetime.date.fromisoformat(joined)
+    if j < s:
+        return False
+    return 0 <= (game_date - s).days <= RECENT_JOIN_DAYS
 
 
 def pool_relevance(pl, club_map, my_nat, near_lids, league_of):
@@ -1373,10 +1395,18 @@ def _analyse(save, frames, names, cfg, progress):
             return None
         return (datetime.date.fromisoformat(c['end']) - game_date).days / 365.25
 
+    def recent(pl):
+        """Erst kürzlich zu seinem Verein gewechselt (nur mit fmsave; Leihspieler nicht)."""
+        if pl['club'] == 0 or pl.get('loan_parent') is not None:
+            return False
+        c = con.get(pl['id'], {})
+        return recently_joined(c.get('start'), pl.get('joined'), c.get('youth', False), game_date)
+
     def willingness(pl):
         """0-100: wie wahrscheinlich ein Wechsel zu uns ist (Schätzung, ohne Persönlichkeit).
         Mit fmsave zählt die Vereinsreputation; nie die Stärke (CA) fremder Spieler oder Vereine."""
-        return player_willingness(pl, my_id, club_map, fd is not None, years_left(pl['id']), age_of(pl['dob']))
+        return player_willingness(pl, my_id, club_map, fd is not None, years_left(pl['id']), age_of(pl['dob']),
+                                  recent=recent(pl))
 
     def rel_text(pl):
         """Relative Einordnung zum eigenen Kader als Text; die Zahl dahinter bleibt intern."""
@@ -1405,6 +1435,8 @@ def _analyse(save, frames, names, cfg, progress):
             r['nat'], r['nat_name'] = nations.nation_label(nnames, pl.get('nat'))
             r['weaker_league'] = weaker_league(groups, my_lid, lid, club)
             r['near_league'] = lid is not None and lid in near_lids
+            if recent(pl):
+                r['recent'] = True
         return r
 
     from_fms = fd is not None

@@ -428,6 +428,29 @@ def test_willingness_ignores_personality():
         assert len(outs) == 1
 
 
+def test_recently_joined_matches_the_game():
+    # Abgleich im Spiel (Osijek, 19.7.2026): Meldung „erst kürzlich zu seinem neuen Verein gewechselt“
+    gd = datetime.date(2026, 7, 19)
+    rj = lambda start, joined, youth=False: X.recently_joined(start, joined, youth, gd)
+    assert rj('2026-07-10', '2026-07-10')           # Bébé: Wechsel im Juli
+    assert rj('2026-06-29', '2026-08-17')           # Kravtsov: Wechseldatum hinter dem Vertragsbeginn
+    assert rj('2026-01-16', '2026-01-16')           # Makhfaoui: vor 184 Tagen, noch gesperrt
+    assert not rj('2025-10-28', '2025-10-28')       # Savchenko: vor 264 Tagen, andere Absage
+    assert not rj('2025-07-07', '2025-07-07')       # Perić: verhandelt
+    assert not rj('2026-06-09', '2022-07-01')       # Šimić: Verlängerung, im Verein seit 2022
+    assert not rj('2026-06-15', '2026-06-15', True) # Posavec: Jugendvertrag, verhandelt
+    assert not rj(None, '2026-07-10') and not rj('2026-07-10', None)
+
+
+def test_recently_joined_player_has_almost_no_chance():
+    cm = {1: dict(rep=4300), 2: dict(rep=3000)}
+    pl = dict(id=1, club=2)
+    normal = X.player_willingness(pl, 1, cm, True, 2.0, 26)
+    assert normal > 50
+    assert X.player_willingness(pl, 1, cm, True, 2.0, 26, recent=True) == X.RECENT_WILL < 10
+    assert X.player_willingness(dict(pl, club=1), 1, cm, True, 2.0, 26, recent=True) is None
+
+
 def test_rep_diff_cap_for_small_clubs():
     cm = {1: dict(rep=4300), 2: dict(rep=1000), 3: dict(rep=4100)}
     assert X.club_diff(2, 1, cm, True) == X.REP_DIFF_MIN == -4
