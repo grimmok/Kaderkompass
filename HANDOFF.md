@@ -580,14 +580,17 @@ Grundlage: `Trainertest 2.fm` (unverändert) gegen `Trainertest 2 traainer.fm` (
 
 ## Nächste Schritte
 
-### Zuerst (Stand 17.12. spät)
+### Zuerst (Stand 20.12.)
+
+Stand 20.12.: `main` = `origin/main`, alles gepusht. Zuletzt erledigt: Wechselchance für gerade gewechselte Spieler (Punkt 42) und alle Teamanweisungen aus den Testspielständen „KK 0“ bis „KK 25“ (Punkt 43). Die Testspielstände „KK …“ braucht kein Test; der Nutzer kann sie löschen. Seit 1.1.0 ist kein Release erschienen; die Punkte 42 und 43 kämen in die nächste Version (1.1.1 oder 1.2.0, Ablauf wie in Punkt 6).
+
 
 1. ~~Spielstand aus dem aktualisierten Spiel prüfen~~ erledigt (Punkt 23).
 2. ~~fmsave auf 0.18.7 anheben~~ erledigt (Punkt 24).
 3. ~~1.0.2 (Umbenennung in Kaderkompass)~~ am 17.12. veröffentlicht: https://github.com/grimmok/Kaderkompass/releases/tag/v1.0.2, `Kaderkompass.exe` SHA-256 `6950923c9fb822720f2ac7d77362fdadd89fbab06e7f56e1e637130c4ed0a6e1`; Übernahme der Einstellungen mit einer Kopie des echten `%APPDATA%\Co-Trainer` geprüft.
    ~~1.0.1 veröffentlichen~~ am 17.12. vom Nutzer freigegeben: Release https://github.com/grimmok/Co-Trainer/releases/tag/v1.0.1, `Co-Trainer.exe` 12,3 MB, SHA-256 `5ec959d6a2a851844e27769324188c74995c68b0b58e5908a9fa167466784789`. Vorher geprüft: 216 Tests grün; die gebaute `.exe` mit eigenem `APPDATA` gestartet und Osijek2 über den WebView2-Debugport eingelesen (53 s, 0 unbekannte Rollen, keine Konsolenfehler).
 4. ~~Osijek-Rollen~~ erledigt (Punkt 27), alle 22 bestätigt.
-5. Offen und nur mit dem Nutzer lösbar: Spielaufbau gegen Chancen kreieren in den Vertrautheitslisten (Punkt 39), übrige Rollen (Testspielstände), Attribute 7 und 23 des Managers (Editor-Test), Torwartwahl bei Paris, Stil-Annäherungen, BepInEx-Konzept. ~~Alte Commits beim GitHub-Support entfernen lassen~~ entfällt (Entscheidung des Nutzers, 20.12.: egal).
+5. Offen und nur mit dem Nutzer lösbar: Teamanweisungen-Reste (Punkt 43: Bits 4/04, 9/04, 9/08, weitere Möglichkeiten von „Aufbauspiel“, ob eine neue Taktik Zeitspiel „Seltener“ zeigt; je ein Testspielstand mit genau einer Änderung), Spielaufbau gegen Chancen kreieren in den Vertrautheitslisten (Punkt 39), übrige Rollen (Testspielstände), Attribute 7 und 23 des Managers (Editor-Test), Torwartwahl bei Paris, Stil-Annäherungen, BepInEx-Konzept. ~~Alte Commits beim GitHub-Support entfernen lassen~~ entfällt (Entscheidung des Nutzers, 20.12.: egal).
 6. ~~Version 1.0.3~~ als **1.1.0** am 18.12. veröffentlicht (Punkt 40). Ursprünglicher Plan: Stand: Zweig `transfer-suche` mit `522d6a0` und `48a6fba`, nicht in `main`, nicht gepusht. Ablauf, jeder Schritt mit Zustimmung des Nutzers:
    1. Der Nutzer probiert alles im Programm aus (`.venv\Scripts\python -m cotrainer`): Suche auf allen drei Informationsstufen, Wochenpläne und Vier-Wochen-Training mit seinem aktuellen Spielstand. Die Anleitung im Training einmal im Spiel nachvollziehen (Begriffe sind abgeglichen, Punkt 34).
    2. Zweig in `main` übernehmen (vorspulen), Version in `pyproject.toml` und `cotrainer/__init__.py` auf 1.0.3.
@@ -678,7 +681,7 @@ Der Nutzer hat jetzt den **Ingame-Editor** (muss beim Anlegen eines Spielstands 
    - Fehlende Rollen in `ROLES` in `cotrainer/ui/index.html` ergänzen, mit Schlüsselattributen laut FM27.
    - Geplant sind 4–5 Durchgänge, am Ende einer mit anderer Formation (z. B. 3-4-3) für Flügelverteidiger, Libero sowie RM/LM mit Ball.
 2. Prüfen, ob Spieleranweisungen den Fingerabdruck verändern. Falls ja: nur die rollenbestimmenden Unterblöcke vergleichen.
-3. Teamanweisungen aus dem Kopf der Taktik dekodieren (Stil-Code ist erledigt). Aufbau nach dem Namen: 12×`00`, 16 Byte Einstellungen, `00 00 ff`, `len u32`, Stilname, Code4. Bisher gesehen:
+3. ~~Teamanweisungen aus dem Kopf der Taktik dekodieren~~ erledigt bis auf die Reste in Punkt 43 (20.12.). Ursprünglicher Stand: Aufbau nach dem Namen: 12×`00`, 16 Byte Einstellungen, `00 00 ff`, `len u32`, Stilname, Code4. Bisher gesehen:
    - „Taktik“ (Gegenpressing): `04 01 04 07 02 03 80 00 00 00 0a 40 50 22 62 90`
    - „4-1-1-3-1 … Tiki-Taka“: `04 03 04 07 02 03 88 10 8a 10 0a 10 61 22 64 80`
    - Bitgepackt; Vergleich aller Stile siehe „Teamanweisungen im Taktikkopf“. Billigster Weg: je Stil ein Screenshot der Anweisungsliste. Sonst Kopie einer Taktik, jeweils **eine** Anweisung ändern, speichern, vergleichen.
