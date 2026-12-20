@@ -517,7 +517,10 @@ TACTIC_HEAD = re.compile(rb'\x22\x44\x00\x1b(?:\x00[\x00-\xff]\x00|\x02\x00[\x00
 
 # Einstellungen hinter dem Taktiknamen: 12 × 00 | 04 | ? | Grundausrichtung | 07 02 03 | Bitfeld (11 Byte) | 00 ff.
 # Je Anweisung ist eines der nebeneinanderliegenden Bits gesetzt. Zugeordnet durch Vergleich der Bitfelder der
-# Spielstile mit den Anweisungslisten im Spiel und mit Osijeks Teamanweisungen (Screenshots 17.12.).
+# Spielstile mit den Anweisungslisten im Spiel und mit Osijeks Teamanweisungen (Screenshots 17.12.). Dribbling,
+# Fernschüsse, Hohe/Kraftvolle Flanken, Breiter, Viel höher/tiefer, Viel seltener, Pressingfalle im Zentrum und
+# Gegnerische Flanken aus den Testspielständen „KK 0“–„KK 7“ (Osijek, 20.12., je eine Änderung mit und ohne Ball);
+# Zeitspiel, Geduldig spielen, Standards, Disziplinierter spielen, Hinter-/Vorderlaufen und Ziele des TW aus „KK 8“–„KK 24“.
 # Masken über 0xff reichen in das nächste Byte.
 TACTIC_SETTINGS = re.compile(rb'\x00{12}\x04.(.)\x07\x02\x03(.{11})\x00\xff', re.S)
 MENTALITIES = {2: 'Defensiv', 3: 'Vorsichtig', 4: 'Ausgewogen', 5: 'Kontrolliert'}
@@ -526,33 +529,47 @@ INSTRUCTION_BITS = (          # (Anweisung, Byte, Bitmaske, Wert)
     ('Passspiel', 0, 0x04, 'Vertikaler'), ('Passspiel', 0, 0x02, 'Viel vertikaler'),
     ('Pass-Aufnahme', 0, 0x20, 'Pass in die Tiefe'), ('Pass-Aufnahme', 0, 0x40, 'Pass in den Fuß'),
     ('Spielaufbau-Strategie', 0, 0x80, 'Durch Pressing spielen'), ('Spielaufbau-Strategie', 1, 0x01, 'Pressing umgehen'),
-    ('Geduld', 1, 0x02, 'Flanken früh schlagen'), ('Flankenstil', 1, 0x10, 'Flache Flanken'),
-    # 2/04 und 2/10 kommen bisher nur gemeinsam vor; welches was bedeutet, ist offen. Deshalb nur zusammen.
-    ('Standards rausholen', 2, 0x14, 'Ja'), ('Kreative Freiheit', 2, 0x14, 'Disziplinierter spielen'),
+    ('Geduld', 1, 0x02, 'Flanken früh schlagen'),
+    ('Flankenstil', 1, 0x04, 'Hohe Flanken'), ('Flankenstil', 1, 0x08, 'Kraftvolle Flanken'),
+    ('Flankenstil', 1, 0x10, 'Flache Flanken'),
+    ('Dribbling', 1, 0x20, 'Häufiger'), ('Dribbling', 1, 0x40, 'Seltener'),
+    ('Fernschüsse', 1, 0x80, 'Fordern'), ('Fernschüsse', 2, 0x01, 'Vermeiden'),
+    ('Geduld', 2, 0x02, 'Geduldig spielen'),
+    ('Standards rausholen', 2, 0x04, 'Ja'), ('Kreative Freiheit', 2, 0x10, 'Disziplinierter spielen'),
     ('Kreative Freiheit', 2, 0x08, 'Kreativer spielen'),
     ('Aufbauspiel', 2, 0x80, 'Zentrum'), ('Aufbauspiel', 3, 0x01, 'Beide Flügel'),
-    ('Unterstützende Läufe', 3, 0x10, 'Beide Flügel'),
+    # Hinterlaufen und Vorderlaufen sind getrennt wählbar (KK 23, KK 24: je eine Seite)
+    ('Hinterlaufen', 3, 0x02, 'Auf beiden Flügeln'), ('Hinterlaufen', 3, 0x04, 'Links'), ('Hinterlaufen', 3, 0x08, 'Rechts'),
+    ('Vorderlaufen', 3, 0x10, 'Auf beiden Flügeln'), ('Vorderlaufen', 3, 0x20, 'Links'), ('Vorderlaufen', 3, 0x40, 'Rechts'),
+    # Spielaufbau TW ist eine Mehrfachwahl; mehrere Ziele werden mit Komma verbunden
     ('Spielaufbau TW', 4, 0x08, 'Innenverteidiger'), ('Spielaufbau TW', 4, 0x10, 'Außenverteidiger'),
-    ('Spielaufbau TW (Geschwindigkeit)', 5, 0x04, 'Schneller'),
-    ('Spielaufbau TW (Geschwindigkeit)', 5, 0x08, 'Langsamer'),
+    ('Spielaufbau TW', 4, 0x20, 'Flügel'), ('Spielaufbau TW', 4, 0x40, 'Über gegnerische Verteidigung'),
+    ('Spielaufbau TW', 4, 0x80, 'Spielmacher'), ('Spielaufbau TW', 5, 0x01, 'Zielspieler'),
+    ('Spielaufbau TW (Geschwindigkeit)', 5, 0x04, 'Spiel schnell fortsetzen'),
+    ('Spielaufbau TW (Geschwindigkeit)', 5, 0x08, 'Spiel verzögern'),
     ('Abstöße', 5, 0x10, 'Kurz'), ('Abstöße', 5, 0x20, 'Lang'),
     ('Tempo', 5, 0x40, 'Viel höher'), ('Tempo', 5, 0x80, 'Höher'),
     ('Tempo', 6, 0x01, 'Geringer'), ('Tempo', 6, 0x02, 'Viel geringer'),
-    ('Angriffsbreite', 6, 0x04, 'Viel breiter'), ('Angriffsbreite', 6, 0x10, 'Enger'),
-    ('Angriffsbreite', 6, 0x20, 'Viel enger'),
+    ('Angriffsbreite', 6, 0x04, 'Viel breiter'), ('Angriffsbreite', 6, 0x08, 'Breiter'),
+    ('Angriffsbreite', 6, 0x10, 'Enger'), ('Angriffsbreite', 6, 0x20, 'Viel enger'),
     ('Offensives Umschalten', 6, 0x40, 'Konter'), ('Offensives Umschalten', 6, 0x80, 'Formation halten'),
+    # Zeitspiel steht hinter den Anweisungen ohne Ball: 9/80 Standard (nicht angezeigt), 9/40 Häufiger, keines = Seltener
+    ('Zeitspiel', 9, 0x40, 'Häufiger'),
 )
+INSTRUCTION_ABSENT = (('Zeitspiel', 9, 0xc0, 'Seltener'),)    # Wert, wenn keines der Bits gesetzt ist (KK 8)
 INSTRUCTION_BITS_OOP = (
     ('Pressinglinie', 7, 0x20, 'Hohes Pressing'), ('Pressinglinie', 7, 0x40, 'Mittlerer Block'),
     ('Pressinglinie', 7, 0x80, 'Tiefer Block'),
-    ('Defensivlinie', 7, 0x02, 'Höher'), ('Defensivlinie', 7, 0x04, 'Tiefer'),
-    ('Verhalten Defensivlinie', 9, 0x10, 'Mehr aufrücken'), ('Verhalten Defensivlinie', 9, 0x20, 'Weiter zurückziehen'),
+    ('Defensivlinie', 7, 0x01, 'Viel höher'), ('Defensivlinie', 7, 0x02, 'Höher'),
+    ('Defensivlinie', 7, 0x04, 'Tiefer'), ('Defensivlinie', 7, 0x08, 'Viel tiefer'),
+    ('Verhalten Defensivlinie', 9, 0x10, 'Mehr Aufrücken'), ('Verhalten Defensivlinie', 9, 0x20, 'Weiter zurückziehen'),
     ('Pressingauslösung', 8, 0x02, 'Viel häufiger'), ('Pressingauslösung', 8, 0x04, 'Häufiger'),
-    ('Pressingauslösung', 8, 0x08, 'Seltener'),
+    ('Pressingauslösung', 8, 0x08, 'Seltener'), ('Pressingauslösung', 8, 0x10, 'Viel seltener'),
     ('Defensives Umschalten', 8, 0x40, 'Gegenpressing'), ('Defensives Umschalten', 8, 0x80, 'Neu formieren'),
-    ('Tackling', 9, 0x01, 'Mehr in die Zweikämpfe gehen'), ('Tackling', 9, 0x02, 'Auf den Beinen bleiben'),
-    # 8/20 und 9/80 kommen nur gemeinsam vor; welches davon den Torwart betrifft, ist offen. Deshalb nur zusammen.
-    ('Torwart – Spielaufbau kurz', 8, 0x8020, 'Ja'), ('Pressingfalle', 10, 0x02, 'Außen'),
+    ('Tackling', 9, 0x01, 'Mehr in die Zweikämpfe gehen'), ('Tackling', 9, 0x02, 'Im Duell auf den Beinen bleiben'),
+    ('Torwart – Spielaufbau kurz', 8, 0x20, 'Ja'),       # 9/80 ist Zeitspiel Standard (KK 9)
+    ('Pressingfalle', 10, 0x01, 'Pressingfallen im Zentrum'), ('Pressingfalle', 10, 0x02, 'Pressingfallen auf Außen'),
+    ('Gegnerische Flanken', 10, 0x04, 'Flanken verhindern'), ('Gegnerische Flanken', 10, 0x08, 'Flanken zulassen'),
 )
 
 
@@ -564,8 +581,14 @@ def team_instructions(head):
     if not m:
         return None, None, None
     bits = int.from_bytes(m.group(2), 'little')
-    ip, oop = ({key: value for key, byte, mask, value in table if bits >> 8 * byte & mask == mask}
-               for table in (INSTRUCTION_BITS, INSTRUCTION_BITS_OOP))
+    ip, oop = {}, {}
+    for out, table in ((ip, INSTRUCTION_BITS), (oop, INSTRUCTION_BITS_OOP)):
+        for key, byte, mask, value in table:
+            if bits >> 8 * byte & mask == mask:
+                out[key] = out[key] + ', ' + value if key in out else value
+    for key, byte, mask, value in INSTRUCTION_ABSENT:
+        if not bits >> 8 * byte & mask:
+            ip[key] = value
     return MENTALITIES.get(m.group(1)[0]), ip, oop
 
 

@@ -872,7 +872,8 @@ def test_tactic_knows_whether_the_team_record_belongs_to_it():
 
 
 # ---- Teamanweisungen im Taktikkopf: Bitfelder aus den Stil-Spielständen (Ravenna) und von Osijek, Listen aus den
-# Screenshots vom 17.12. (Stil-Dialoge „Mit Ball“/„Ohne Ball“, bei Osijek der Reiter „Teamanweisungen“)
+# Screenshots vom 17.12. (Stil-Dialoge „Mit Ball“/„Ohne Ball“, bei Osijek der Reiter „Teamanweisungen“). Dribbling und
+# Fernschüsse nennen die Stil-Dialoge nicht; ihre Bits stammen aus den Testspielständen „KK 0“–„KK 7“ (20.12.).
 HOCH = {'Pressinglinie': 'Hohes Pressing', 'Defensivlinie': 'Höher', 'Pressingauslösung': 'Häufiger',
         'Defensives Umschalten': 'Gegenpressing', 'Torwart – Spielaufbau kurz': 'Ja'}
 TIEF = {'Pressinglinie': 'Tiefer Block', 'Defensivlinie': 'Tiefer', 'Verhalten Defensivlinie': 'Weiter zurückziehen'}
@@ -880,52 +881,55 @@ TEMPO_TW = 'Spielaufbau TW (Geschwindigkeit)'
 STYLE_BITS = {
     'Tiki-Taka': (5, 'd0 50 03 00 08 14 82 22 64 88 00', {
         'Passspiel': 'Viel kürzer', 'Pass-Aufnahme': 'Pass in den Fuß', 'Spielaufbau-Strategie': 'Durch Pressing spielen',
-        'Flankenstil': 'Flache Flanken', 'Spielaufbau TW': 'Innenverteidiger', TEMPO_TW: 'Schneller',
-        'Abstöße': 'Kurz', 'Tempo': 'Viel geringer', 'Offensives Umschalten': 'Formation halten'}, HOCH),
+        'Flankenstil': 'Flache Flanken', 'Spielaufbau TW': 'Innenverteidiger', TEMPO_TW: 'Spiel schnell fortsetzen',
+        'Abstöße': 'Kurz', 'Tempo': 'Viel geringer', 'Offensives Umschalten': 'Formation halten',
+        'Dribbling': 'Seltener', 'Fernschüsse': 'Vermeiden', 'Geduld': 'Geduldig spielen'}, HOCH),
     'Gegenpressing': (4, '80 00 00 00 0a 40 50 22 62 90 00', {
         'Spielaufbau-Strategie': 'Durch Pressing spielen', 'Spielaufbau TW': 'Innenverteidiger', 'Tempo': 'Viel höher',
         'Angriffsbreite': 'Enger', 'Offensives Umschalten': 'Konter'},
-        {**HOCH, 'Pressingauslösung': 'Viel häufiger', 'Verhalten Defensivlinie': 'Mehr aufrücken'}),
+        {**HOCH, 'Pressingauslösung': 'Viel häufiger', 'Verhalten Defensivlinie': 'Mehr Aufrücken'}),
     'Vertikales Tiki-Taka': (4, '88 10 8a 10 0a 10 61 22 64 80 00', {
         'Passspiel': 'Kürzer', 'Spielaufbau-Strategie': 'Durch Pressing spielen', 'Flankenstil': 'Flache Flanken',
-        'Kreative Freiheit': 'Kreativer spielen', 'Aufbauspiel': 'Zentrum', 'Unterstützende Läufe': 'Beide Flügel',
+        'Kreative Freiheit': 'Kreativer spielen', 'Aufbauspiel': 'Zentrum', 'Vorderlaufen': 'Auf beiden Flügeln',
         'Spielaufbau TW': 'Innenverteidiger', 'Abstöße': 'Kurz', 'Tempo': 'Geringer', 'Angriffsbreite': 'Viel enger',
-        'Offensives Umschalten': 'Konter'}, HOCH),
+        'Offensives Umschalten': 'Konter', 'Geduld': 'Geduldig spielen'}, HOCH),
     'Ballbesitzspiel': (5, '88 00 02 00 0a 10 01 22 64 80 00', {
         'Passspiel': 'Kürzer', 'Spielaufbau-Strategie': 'Durch Pressing spielen', 'Spielaufbau TW': 'Innenverteidiger',
-        'Abstöße': 'Kurz', 'Tempo': 'Geringer'}, HOCH),
+        'Abstöße': 'Kurz', 'Tempo': 'Geringer', 'Geduld': 'Geduldig spielen'}, HOCH),
     'Langer Hafer': (4, '02 03 14 00 00 a0 40 44 80 01 02', {
         'Passspiel': 'Viel vertikaler', 'Spielaufbau-Strategie': 'Pressing umgehen', 'Geduld': 'Flanken früh schlagen',
         'Standards rausholen': 'Ja', 'Kreative Freiheit': 'Disziplinierter spielen', 'Abstöße': 'Lang', 'Tempo': 'Höher',
-        'Offensives Umschalten': 'Konter'},
+        'Offensives Umschalten': 'Konter', 'Zeitspiel': 'Seltener'},
         {'Pressinglinie': 'Mittlerer Block', 'Defensivlinie': 'Tiefer', 'Defensives Umschalten': 'Neu formieren',
-         'Tackling': 'Mehr in die Zweikämpfe gehen', 'Pressingfalle': 'Außen'}),
+         'Tackling': 'Mehr in die Zweikämpfe gehen', 'Pressingfalle': 'Pressingfallen auf Außen'}),
     'Catenaccio': (2, '04 01 14 00 00 08 61 84 88 66 00', {
         'Passspiel': 'Vertikaler', 'Spielaufbau-Strategie': 'Pressing umgehen', 'Standards rausholen': 'Ja',
-        'Kreative Freiheit': 'Disziplinierter spielen', TEMPO_TW: 'Langsamer', 'Tempo': 'Geringer',
-        'Angriffsbreite': 'Viel enger', 'Offensives Umschalten': 'Konter'},
-        {**TIEF, 'Pressingauslösung': 'Seltener', 'Defensives Umschalten': 'Neu formieren', 'Tackling': 'Auf den Beinen bleiben'}),
+        'Kreative Freiheit': 'Disziplinierter spielen', TEMPO_TW: 'Spiel verzögern', 'Tempo': 'Geringer',
+        'Angriffsbreite': 'Viel enger', 'Offensives Umschalten': 'Konter', 'Zeitspiel': 'Häufiger'},
+        {**TIEF, 'Pressingauslösung': 'Seltener', 'Defensives Umschalten': 'Neu formieren', 'Tackling': 'Im Duell auf den Beinen bleiben'}),
     'Beton anrühren': (2, '24 03 14 00 04 28 11 84 88 65 02', {
         'Passspiel': 'Vertikaler', 'Pass-Aufnahme': 'Pass in die Tiefe', 'Spielaufbau-Strategie': 'Pressing umgehen',
         'Geduld': 'Flanken früh schlagen', 'Standards rausholen': 'Ja', 'Kreative Freiheit': 'Disziplinierter spielen',
-        TEMPO_TW: 'Langsamer', 'Abstöße': 'Lang', 'Tempo': 'Geringer', 'Angriffsbreite': 'Enger'},
+        TEMPO_TW: 'Spiel verzögern', 'Abstöße': 'Lang', 'Tempo': 'Geringer', 'Angriffsbreite': 'Enger',
+        'Zeitspiel': 'Häufiger'},
         {**TIEF, 'Pressingauslösung': 'Seltener', 'Defensives Umschalten': 'Neu formieren',
-         'Tackling': 'Mehr in die Zweikämpfe gehen', 'Pressingfalle': 'Außen'}),
+         'Tackling': 'Mehr in die Zweikämpfe gehen', 'Pressingfalle': 'Pressingfallen auf Außen'}),
     'Direktes Kontern': (3, '24 01 00 00 00 84 40 84 04 21 00', {
         'Passspiel': 'Vertikaler', 'Pass-Aufnahme': 'Pass in die Tiefe', 'Spielaufbau-Strategie': 'Pressing umgehen',
-        TEMPO_TW: 'Schneller', 'Tempo': 'Höher', 'Offensives Umschalten': 'Konter'},
+        TEMPO_TW: 'Spiel schnell fortsetzen', 'Tempo': 'Höher', 'Offensives Umschalten': 'Konter', 'Zeitspiel': 'Seltener'},
         {**TIEF, 'Pressingauslösung': 'Häufiger', 'Tackling': 'Mehr in die Zweikämpfe gehen'}),
     'Dynamisches Kontern': (3, '28 20 00 00 00 84 40 44 44 21 00', {
-        'Passspiel': 'Kürzer', 'Pass-Aufnahme': 'Pass in die Tiefe', TEMPO_TW: 'Schneller', 'Tempo': 'Höher',
-        'Offensives Umschalten': 'Konter'},
+        'Passspiel': 'Kürzer', 'Pass-Aufnahme': 'Pass in die Tiefe', TEMPO_TW: 'Spiel schnell fortsetzen', 'Tempo': 'Höher',
+        'Offensives Umschalten': 'Konter', 'Dribbling': 'Häufiger', 'Zeitspiel': 'Seltener'},
         {**TIEF, 'Pressinglinie': 'Mittlerer Block', 'Pressingauslösung': 'Häufiger', 'Defensives Umschalten': 'Gegenpressing',
          'Tackling': 'Mehr in die Zweikämpfe gehen'}),
     'Osijek (individuell)': (4, '02 02 00 11 10 84 44 44 42 20 02', {
         'Passspiel': 'Viel vertikaler', 'Tempo': 'Höher', 'Angriffsbreite': 'Viel breiter', 'Offensives Umschalten': 'Konter',
-        'Geduld': 'Flanken früh schlagen', 'Unterstützende Läufe': 'Beide Flügel', 'Aufbauspiel': 'Beide Flügel',
-        TEMPO_TW: 'Schneller', 'Spielaufbau TW': 'Außenverteidiger'},
+        'Geduld': 'Flanken früh schlagen', 'Vorderlaufen': 'Auf beiden Flügeln', 'Aufbauspiel': 'Beide Flügel',
+        'Zeitspiel': 'Seltener',
+        TEMPO_TW: 'Spiel schnell fortsetzen', 'Spielaufbau TW': 'Außenverteidiger'},
         {**TIEF, 'Pressinglinie': 'Mittlerer Block', 'Pressingauslösung': 'Viel häufiger',
-         'Defensives Umschalten': 'Gegenpressing', 'Pressingfalle': 'Außen'}),
+         'Defensives Umschalten': 'Gegenpressing', 'Pressingfalle': 'Pressingfallen auf Außen'}),
 }
 MENTALITY = {2: 'Defensiv', 3: 'Vorsichtig', 4: 'Ausgewogen', 5: 'Kontrolliert'}
 
@@ -940,9 +944,62 @@ def test_team_instructions_match_style_screenshots(style):
     assert extract.team_instructions(_settings(mentality, bits)) == (MENTALITY[mentality], ip, oop)
 
 
+# Testspielstände „KK 1“–„KK 7“ (Osijek, 20.12.): je eine Anweisung mit und ohne Ball gegenüber „KK 0“ geändert,
+# danach zurückgestellt. Grundlage ist das Bitfeld von Osijek ('Osijek (individuell)').
+KK_BASE = '02 02 00 11 10 84 44 44 42 20 02'
+# „KK 8“–„KK 24“ (20.12.): nur Anweisungen mit Ball, je eine Änderung (KK 23/24 zwei), Grundlage wieder Osijek.
+# KK 8 hat Zeitspiel Seltener (kein Bit), KK 9 Standard (9/80); ab KK 19 blieb Zeitspiel auf Standard.
+OHNE_ZEITSPIEL = ('Zeitspiel', None)
+OHNE_VORDER = ('Vorderlaufen', None)
+KK_SAVES = [
+    ('02 02 00 11 10 84 48 44 42 20 01', [('Angriffsbreite', 'Breiter')], [('Pressingfalle', 'Pressingfallen im Zentrum')]),
+    ('02 22 00 11 10 84 44 41 42 20 02', [('Dribbling', 'Häufiger')], [('Defensivlinie', 'Viel höher')]),
+    ('02 42 00 11 10 84 44 48 42 20 02', [('Dribbling', 'Seltener')], [('Defensivlinie', 'Viel tiefer')]),
+    ('02 82 00 11 10 84 44 44 50 20 02', [('Fernschüsse', 'Fordern')], [('Pressingauslösung', 'Viel seltener')]),
+    ('02 02 01 11 10 84 44 44 42 20 06', [('Fernschüsse', 'Vermeiden')], [('Gegnerische Flanken', 'Flanken verhindern')]),
+    ('02 06 00 11 10 84 44 44 42 20 0a', [('Flankenstil', 'Hohe Flanken')], [('Gegnerische Flanken', 'Flanken zulassen')]),
+    ('02 0a 00 11 10 84 44 44 42 20 00', [('Flankenstil', 'Kraftvolle Flanken')], [('Pressingfalle', None)]),
+    ('02 02 00 11 10 84 44 44 42 a0 02', [OHNE_ZEITSPIEL], []),
+    ('02 02 00 11 10 84 44 44 42 60 02', [('Zeitspiel', 'Häufiger')], []),
+    ('02 00 02 11 10 84 44 44 42 20 02', [('Geduld', 'Geduldig spielen')], []),
+    ('02 02 04 11 10 84 44 44 42 20 02', [('Standards rausholen', 'Ja')], []),
+    ('02 02 10 11 10 84 44 44 42 20 02', [('Kreative Freiheit', 'Disziplinierter spielen')], []),
+    ('02 02 00 05 10 84 44 44 42 20 02', [('Hinterlaufen', 'Links'), OHNE_VORDER], []),
+    ('02 02 00 09 10 84 44 44 42 20 02', [('Hinterlaufen', 'Rechts'), OHNE_VORDER], []),
+    ('02 02 00 03 10 84 44 44 42 20 02', [('Hinterlaufen', 'Auf beiden Flügeln'), OHNE_VORDER], []),
+    ('02 02 00 21 10 84 44 44 42 20 02', [('Vorderlaufen', 'Links')], []),
+    ('02 02 00 41 10 84 44 44 42 20 02', [('Vorderlaufen', 'Rechts')], []),
+    ('02 02 00 11 40 84 44 44 42 a0 02', [('Spielaufbau TW', 'Über gegnerische Verteidigung'), OHNE_ZEITSPIEL], []),
+    ('02 02 00 11 00 85 44 44 42 a0 02', [('Spielaufbau TW', 'Zielspieler'), OHNE_ZEITSPIEL], []),
+    ('02 02 00 11 20 84 44 44 42 a0 02', [('Spielaufbau TW', 'Flügel'), OHNE_ZEITSPIEL], []),
+    ('02 02 00 11 80 84 44 44 42 a0 02', [('Spielaufbau TW', 'Spielmacher'), OHNE_ZEITSPIEL], []),
+    ('02 02 00 29 10 84 44 44 42 20 02', [('Hinterlaufen', 'Rechts'), ('Vorderlaufen', 'Links')], []),
+    ('02 02 00 45 10 84 44 44 42 20 02', [('Hinterlaufen', 'Links'), ('Vorderlaufen', 'Rechts')], []),
+]
+
+
+@pytest.mark.parametrize('bits,ip,oop', KK_SAVES)
+def test_team_instructions_match_test_saves(bits, ip, oop):
+    base_bits, base_ip, base_oop = STYLE_BITS['Osijek (individuell)'][1:]
+    assert base_bits == KK_BASE
+    want_ip, want_oop = dict(base_ip), dict(base_oop)
+    for want, changes in ((want_ip, ip), (want_oop, oop)):
+        for key, value in changes:
+            if value is None:
+                want.pop(key)          # Standard/Ausgewogen: nicht angezeigt
+            else:
+                want[key] = value
+    assert extract.team_instructions(_settings(4, bits)) == ('Ausgewogen', want_ip, want_oop)
+
+
+def test_goalkeeper_targets_can_be_combined():
+    _, ip, _ = extract.team_instructions(_settings(4, '00 00 00 00 18 00 00 40 00 80 00'))
+    assert ip == {'Spielaufbau TW': 'Innenverteidiger, Außenverteidiger'}
+
+
 def test_team_instructions_leave_out_what_is_not_proven():
-    # Stufe 7 und das einzelne Bit 2/04 kamen nie vor
-    assert extract.team_instructions(_settings(7, '00 00 04 00 00 00 08 00 00 00 00')) == (None, {}, {})
+    # Stufe 7 und die einzelnen Bits 4/04 und 9/04 kamen nie vor (9/80 = Zeitspiel Standard)
+    assert extract.team_instructions(_settings(7, '00 00 00 00 04 00 00 00 00 84 00')) == (None, {}, {})
     assert extract.team_instructions(b'\x00' * 40) == (None, None, None)                  # anderer Aufbau: nicht gelesen
 
 
