@@ -297,13 +297,16 @@ def find_club_record(db, name, short):
     return cands[0] if cands else None
 
 
+# Vertragskopf: Datum 00 Personen-ID Vereins-ID 00×4 Wochengehalt(£)
+CONTRACT_HEAD = re.compile(rb'..[\x6c-\x7f]\x07\x00(.{4})(.{4})\x00\x00\x00\x00(.{4})', re.S)
+
+
 def contracts(db, bpid, hstarts):
     """Vertragskopf direkt vor jeder Person: Datum 00 Personen-ID Vereins-ID 00×4 Wochengehalt(£).
     Der Attributblock des Spielers steht 500-3000 Bytes davor und trägt die ID (Personen-ID - 1).
     Gültig nur, wenn 60-140 Bytes nach dem Vertragskopf ein Personenkopf folgt."""
-    pat = re.compile(rb'..[\x6c-\x7f]\x07\x00(.{4})(.{4})\x00\x00\x00\x00(.{4})', re.S)
     res = {}
-    for m in pat.finditer(db.d):
+    for m in CONTRACT_HEAD.finditer(db.d):
         pid = struct.unpack('<I', m.group(1))[0]
         if pid in res or (pid - 1) not in bpid:
             continue
@@ -739,6 +742,24 @@ def coach_band(v):
 
 
 COACH_MAX_GAP = 800
+COACH_CONTRACT_GAP = 200        # Vertragskopf 130–145 Byte vor dem Namen (Ravenna, Osijek, Trainertest)
+
+
+def manager_record(d, p):
+    """Anfang des Datensatzes des menschlichen Managers, dessen Name bei p steht; None, wenn nicht eindeutig.
+    Kette über IDs: Vertragskopf vor dem Namen (Personen-ID) → Kopf des Manager-Datensatzes mit ID − 1, Kennung doppelt
+    und Art 9 (wie fmsave, `locate_human_header`). Der Datensatz ist zehntausende Byte lang, der Name steht an seinem Ende."""
+    cons = list(CONTRACT_HEAD.finditer(d, max(p - COACH_CONTRACT_GAP, 0), p))
+    if not cons:
+        return None
+    pid = struct.unpack('<I', cons[-1].group(1))[0]
+    if pid < 2:
+        return None
+    heads = [m.start() for m in re.finditer(re.escape(struct.pack('<I', pid - 1)) + rb'(.{4})\1\x09', d, re.S)
+             if m.group(1) not in (b'\x00' * 4, b'\xff' * 4)]
+    if len(heads) != 1 or heads[0] >= p:
+        return None
+    return heads[0]
 
 
 def read_coach(d, manager):
@@ -754,8 +775,11 @@ def read_coach(d, manager):
     pers = d[p + len(name) + 22:p + len(name) + 30]
     if len(pers) < 8 or not 1 <= pers[0] <= 20:
         return None
-    # Der Block trägt keine Personen-ID. Er liegt 450–575 Byte vor dem Namen; weiter vorn gehört er zu jemand anderem.
-    for q in range(p - 300, max(p - COACH_MAX_GAP, 0), -1):
+    start = manager_record(d, p)
+    if start is None:
+        return None
+    # Der Block trägt keine Personen-ID. Er liegt 450–600 Byte vor dem Namen und muss im Datensatz des Managers liegen.
+    for q in range(p - 300, max(p - COACH_MAX_GAP, start), -1):
         if d[q] != 12:
             continue
         pr, at = d[q + 1:q + 27], d[q + 27:q + 53]

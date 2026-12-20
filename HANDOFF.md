@@ -111,7 +111,7 @@ Nutzerdaten:
       - `read_summary`: der Rückfall auf die ganze Datei kopiert nicht mehr je Versuch und entpackt höchstens 16 MB je Kandidat.
       - `render()` rechnete die beste Elf bis zu fünfmal je Klick; jetzt einmal je Durchlauf (`AN_MEMO`).
     - **Offen gelassen:**
-      - `read_coach` ordnet den Staff-Block über die Nähe zum Namen zu, ohne ID-Prüfung (gleiche Schwäche wie früher bei den Spielerblöcken); Anpassungsfähigkeit wird ohne Bereichsprüfung 1–20 übernommen. Braucht die Dekodierung der Block-ID des Staff-Blocks.
+      - ~~`read_coach` ordnet den Staff-Block über die Nähe zum Namen zu, ohne ID-Prüfung~~ behoben am 20.12. (Punkt 41). Anpassungsfähigkeit wird inzwischen auf 1–20 geprüft (`read_coach`).
       - `app.main` zeigt die WebView2-Meldung bei jedem Startfehler. Außerdem nimmt pywebview bei belegtem Port 47127 keinen zufälligen, sondern den festen Port 42001 (Kommentar in `app.py` und Testname stimmen nicht).
       - Schritt 1 speichert den Ordner schon bei der Prüfung (so gewollt, siehe Punkt 15).
     - **fmsave 0.11.0 an fünf Spielständen probiert:** Ravenna 33 Spieler (27 erste Mannschaft, 6 zweites Team, 1 Leihe), Paris 79 (23 / 28 / 28). `team_slot == 0` ist die erste Mannschaft; damit ist der Kaderfilter gelöst. **Curaçao und Südkorea 2028 sind FM26-Spielstände** (26.3.1 und 26.3.2) und liefern `managed_clubs() == []`; Nationaltrainer löst fmsave also nicht. `Trainertest .fm` lässt sich weiter nicht öffnen. Dauer 19–34 s je Spielstand. `ManagedClub` liefert auch Kontostand und Scoutingbudget.
@@ -308,6 +308,12 @@ Nutzerdaten:
     - Discord-Texte fertig (`docs/release/ankuendigung-1.1.md`: Antwort im Thread, neuer erster Beitrag, Beitrag in #downloads), Vorschaubild `vorschau-1.1.png` (aus `vorschau-1.1.html` mit `transfer-dunkel.png`). **Vom Nutzer gepostet (20.12.)**, ebenso die Antwort mit den Forumsbildern.
     - **Forumsbilder (20.12.)** in `docs/release/forum-1.1/`, auf eine Frage im Modding-Forum („Ist das ein Taktik-Generator?“; Antwort: nein, Kaderkompass bewertet die eigene Taktik, nennt aber bei Verursachern konkrete Rollen, `helpFor` in `taktik.js`): 1 Kaderanalyse, 2 Transfervorschläge (erste 8 Zeilen), 3 acht Taktikbereiche (Verursacher-Zeilen ausgeblendet), 4 „Formation ohne Ball“ mit zwei Rollenvorschlägen, 5 Spielstile, 6 Vier-Wochen-Training, 7 Spielerprofil (Armando León). Osijek-Entwicklerdaten (6.7.), dunkel, Skalierung 2, Kopf- und Reiterleiste für die Aufnahme ausgeblendet. Erzeugt mit Edge headless über das DevTools-Protokoll (Skript `forum_shots.mjs` im Scratchpad; Aufbau wie `rel11_shot.mjs`: eigener `http.server`, `?dev=1`, `runAnalyse(false)`, `showSection(…)`, `Page.captureScreenshot` mit `clip` und `captureBeyondViewport`).
     - Offen: Wert der Pressingfalle in Osijek6 (Punkt 39).
+41. **Trainerwerte über die ID zugeordnet (20.12.).** Der Staff-Block des menschlichen Managers trägt selbst keine Personen-ID (weder ID noch ID − 1 im Block oder bei −43; geprüft an Ravenna, Osijek, Trainertest). `read_coach` prüft jetzt eine Kette über IDs (`manager_record` in `extract.py`):
+    - Vor dem Namen (130–145 Byte, Suchfenster 200) steht der Vertragskopf mit der Personen-ID (`CONTRACT_HEAD`, dasselbe Muster wie in `contracts`). Sie ist gleich dem Selektor im Abschnitt `humans`.
+    - Über `u32(ID − 1)`, Kennung doppelt, Art `09` findet sich genau ein Kopf des Manager-Datensatzes (wie fmsave `locate_human_header`, ohne dessen interne Funktionen). Er liegt 26 KB bis 2 MB vor dem Namen.
+    - Der Block wird nur zwischen diesem Kopf und dem Namen gesucht (weiter höchstens 800 Byte vor dem Namen). Fehlt ein Glied oder gibt es zwei Köpfe mit derselben ID, liefert `read_coach` None.
+    - fmsave liest für den menschlichen Manager keine Werte (eigener Datensatzaufbau), deshalb bleibt der eigene Leser hier allein zuständig.
+    - Gegenprobe an 15 Spielständen (16 Manager, auch beide in `Trainertest .fm`): Ergebnis überall gleich wie vorher (zweimal None wie vorher: 2028, Ndoye), höchstens 0,2 s mehr. Tests: `test_read_coach_needs_the_manager_record_of_his_id`, `…_needs_the_contract_with_the_id`, `…_rejects_two_manager_records_with_the_same_id`; Testhilfe `_trainer` baut jetzt Manager-Kopf und Vertragskopf mit.
 
 ## Erkenntnisse zum Spielstand-Format
 

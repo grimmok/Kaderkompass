@@ -665,18 +665,44 @@ def test_parse_summary_takes_first_of_several_managers():
     assert drei['game_date'] == datetime.date(2026, 1, 5)
 
 
-def _trainer(name, wert, abstand=450):
-    """Staff-Block (0c, 26 Neigungen, 26 Attribute, ff×4) und dahinter der Personenkopf mit Name."""
+def _trainer(name, wert, abstand=450, pid=4711, manager_kopf='vorn', vertrag=True):
+    """Datensatz eines menschlichen Managers: Kopf (ID − 1, Kennung doppelt, Art 9), Staff-Block (0c, 26 Neigungen,
+    26 Attribute, ff×4), Vertragskopf mit der Personen-ID und der Personenkopf mit Name, `abstand` Byte nach dem Block.
+    manager_kopf: 'vorn' (vor dem Block, wie im Spielstand), 'hinten' (zwischen Block und Name) oder None."""
+    mkopf = (pid - 1).to_bytes(4, 'little') + b'\x2a\x55\x55\x77' * 2 + b'\x09\x01\x00\x02'
     block = b'\x0c' + bytes([10] * 26) + bytes([wert] * 26) + b'\xff' * 4
+    con = b'\x01\x00\x6c\x07\x00' + pid.to_bytes(4, 'little') + (356).to_bytes(4, 'little') + bytes(4) + (900).to_bytes(4, 'little')
+    if not vertrag:
+        con = bytes(len(con))
     n = name.encode()
     kopf = b'\xff' * 4 + b'\x00' + len(n).to_bytes(4, 'little') + n + bytes(22) + bytes([11] * 8)
-    return block + bytes(abstand - len(block) - 9) + kopf + bytes(400)
+    luecke = bytes(abstand - len(block) - len(con) - 40 - 9)
+    if manager_kopf == 'hinten':
+        luecke = mkopf + luecke[len(mkopf):]
+    return ((mkopf if manager_kopf == 'vorn' else bytes(len(mkopf))) + bytes(2000)
+            + block + luecke + con + bytes(40) + kopf + bytes(400))
 
 
 def test_read_coach_needs_the_exact_name():
-    d = bytes(3000) + _trainer('Trainer Test', 50) + _trainer('Trainer Test Zwei', 90)
+    d = bytes(3000) + _trainer('Trainer Test', 50) + _trainer('Trainer Test Zwei', 90, pid=4712)
     assert extract.read_coach(d, 'Trainer Test')['coaching']['Offensive'] == 10
     assert extract.read_coach(d, 'Trainer Test Zwei')['coaching']['Offensive'] == 18
+
+
+def test_read_coach_needs_the_manager_record_of_his_id():
+    # Der Block trägt keine ID: er gilt nur, wenn er im Datensatz des Managers liegt, dessen Kopf die ID − 1 trägt
+    assert extract.read_coach(bytes(3000) + _trainer('Ivan Kurasic', 50, manager_kopf=None), 'Ivan Kurasic') is None
+    assert extract.read_coach(bytes(3000) + _trainer('Ivan Kurasic', 50, manager_kopf='hinten'), 'Ivan Kurasic') is None
+
+
+def test_read_coach_needs_the_contract_with_the_id():
+    assert extract.read_coach(bytes(3000) + _trainer('Ivan Kurasic', 50, vertrag=False), 'Ivan Kurasic') is None
+
+
+def test_read_coach_rejects_two_manager_records_with_the_same_id():
+    d = bytes(3000) + _trainer('Ivan Kurasic', 50)
+    zweiter = (4710).to_bytes(4, 'little') + b'\x2a\x55\x55\x77' * 2 + b'\x09'
+    assert extract.read_coach(zweiter + d, 'Ivan Kurasic') is None
 
 
 def test_read_coach_ignores_block_of_another_person():
