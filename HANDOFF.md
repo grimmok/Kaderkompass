@@ -1,6 +1,6 @@
 # Kaderkompass (früher „Co-Trainer“ und „FM-Scout“) – Übergabe
 
-Stand: 17.12.2026
+Stand: 20.12.2026
 
 
 > **Umbenennung (17.12.2026):** Das Programm heißt seit Version 1.0.2 **Kaderkompass** (vorher „Co-Trainer“; Grund: ein fremder BepInEx-Mod „FM27 Co-Trainer“). Ältere Abschnitte nennen noch den alten Namen. Repository: https://github.com/grimmok/Kaderkompass (alte Adresse leitet weiter). Einstellungen und Fensterspeicher werden beim ersten Start aus `%APPDATA%\Co-Trainer` kopiert, der alte Ordner bleibt. Python-Paket `cotrainer`, die Speicherschlüssel `cotrainer:…` und der Port 47127 bleiben unverändert.
@@ -305,7 +305,7 @@ Nutzerdaten:
 40. **Version 1.1.0 veröffentlicht (18.12., auf Wunsch des Nutzers „1.1“ statt 1.0.3).** Zweig `transfer-suche` vorgespult nach `main`, README angepasst (Reiter, Export der Pläne, ganzes Scoutinggebiet, Schreibzugriff nur auf `schedules`), Version 1.1.0 (`399145e`), Tag `v1.1.0`.
     - Release https://github.com/grimmok/Kaderkompass/releases/tag/v1.1.0 („Kaderkompass 1.1“, Latest), `Kaderkompass.exe` 12,9 MB, SHA-256 `0c77985f1e05b80174feedd8de6266b5c24a5de46fa154f67f7e5e71e9f0f012`; heruntergeladen und Prüfsumme verglichen.
     - `.exe` vorher geprüft (eigenes `APPDATA`, WebView2-Debugport, Skript `exe3.mjs` im Scratchpad): Version 1.1.0, Osijek (19.7., 140.441 Spieler) in 60 s, Reiter, Suche „riquelme“, Spielerprofil mit FM27-Namen, keine Konsolenfehler, Spielstand unverändert. Export der Pläne dabei nicht ausgelöst (würde die Pläne des Nutzers im Ordner `schedules` ersetzen).
-    - Discord-Texte fertig (`docs/release/ankuendigung-1.1.md`: Antwort im Thread, neuer erster Beitrag, Beitrag in #downloads; im letzten fehlt noch der Link zum Thread, `<LINK ZUM THREAD>`), Vorschaubild `vorschau-1.1.png` (aus `vorschau-1.1.html` mit `transfer-dunkel.png`). Posten macht der Nutzer.
+    - Discord-Texte fertig (`docs/release/ankuendigung-1.1.md`: Antwort im Thread, neuer erster Beitrag, Beitrag in #downloads), Vorschaubild `vorschau-1.1.png` (aus `vorschau-1.1.html` mit `transfer-dunkel.png`). **Vom Nutzer gepostet (20.12.)**, ebenso die Antwort mit den Forumsbildern.
     - **Forumsbilder (20.12.)** in `docs/release/forum-1.1/`, auf eine Frage im Modding-Forum („Ist das ein Taktik-Generator?“; Antwort: nein, Kaderkompass bewertet die eigene Taktik, nennt aber bei Verursachern konkrete Rollen, `helpFor` in `taktik.js`): 1 Kaderanalyse, 2 Transfervorschläge (erste 8 Zeilen), 3 acht Taktikbereiche (Verursacher-Zeilen ausgeblendet), 4 „Formation ohne Ball“ mit zwei Rollenvorschlägen, 5 Spielstile, 6 Vier-Wochen-Training, 7 Spielerprofil (Armando León). Osijek-Entwicklerdaten (6.7.), dunkel, Skalierung 2, Kopf- und Reiterleiste für die Aufnahme ausgeblendet. Erzeugt mit Edge headless über das DevTools-Protokoll (Skript `forum_shots.mjs` im Scratchpad; Aufbau wie `rel11_shot.mjs`: eigener `http.server`, `?dev=1`, `runAnalyse(false)`, `showSection(…)`, `Page.captureScreenshot` mit `clip` und `captureBeyondViewport`).
     - Offen: Wert der Pressingfalle in Osijek6 (Punkt 39).
 
