@@ -29,7 +29,16 @@ def fake_gui(monkeypatch, tmp_path):
     monkeypatch.setattr(app, "webview2_installed", lambda: True)
     monkeypatch.setattr(webview, "create_window", lambda *a, **k: seen.update(window=(a, k)) or "fenster")
     monkeypatch.setattr(webview, "start", lambda *a, **k: seen.update(start=k))
+    # 47127 belegt oft ein laufendes Kaderkompass; die Tests nehmen deshalb einen gerade freien Port als „festen“
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        monkeypatch.setattr(app, "UI_PORT", s.getsockname()[1])
     return seen
+
+
+def test_ui_port_stays_47127():
+    # Die Oberfläche merkt sich ihren Zustand pro Adresse (localStorage); ein anderer Port verlöre ihn
+    assert app.UI_PORT == 47127
 
 
 def test_main_creates_window_with_persistent_storage(fake_gui, tmp_path):

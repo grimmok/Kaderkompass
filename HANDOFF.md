@@ -537,7 +537,7 @@ Grundlage: `Trainertest 2.fm` (unverändert) gegen `Trainertest 2 traainer.fm` (
 
 - ~~**Paris-Spielstand ohne eigene Taktik**~~ geklärt (Punkt 26): In `tactics_man` stehen nur Formationsvorlagen. Das Programm nimmt dann die Standardformation 4-2-3-1 (`default_tactic`), ein Konsolenlauf mit `config.json` die Taktik von dort. Warum das so ist, ist ungeklärt.
 - ~~**Spielstände ohne gefundenen Kader**~~ geklärt (Punkt 26). War: Bei Nationaltrainer-Karrieren (Südkorea 2028, Curaçao) und bei zwei menschlichen Managern (`Trainertest .fm`) findet der Leser keinen eigenen Kader; das Programm meldet das im Klartext (`require_squad`). Bei den alten Karrieren greifen außerdem die Muster für Scoutinggebiet und teils Trainerwerte nicht.
-- **Fester Port 47127** für die Oberfläche (`UI_PORT` in `app.py`): Ist er belegt, vergisst das Programm für diesen Lauf Rollenwahl, Filter und sichtbare Bereiche.
+- **Fester Port 47127** für die Oberfläche (`UI_PORT` in `app.py`): Ist er belegt (z. B. durch ein zweites Kaderkompass), nimmt das Programm einen freien Port (behoben in Punkt 26, vorher immer 42001) und vergisst für diesen Lauf Rollenwahl und Filter. Das ist so gewollt. Die Tests in `test_app.py` nehmen seit 20.12. einen gerade freien Port statt 47127, damit sie auch bei laufendem Kaderkompass grün sind; `test_ui_port_stays_47127` hält den Wert fest.
 - **Nicht alle Rollen bekannt:** Bekannt sind nur die Rollen aus den Taktiken von Ravenna und Osijek. Alle anderen erscheinen als „?“ mit Standardrolle. Der Rollentest läuft, siehe „Nächste Schritte“.
 - ~~**Zuordnung ZOM-Rolle unsicher**~~ geklärt, sie heißt „Freigeist“ (Punkt 27). War: Für die Rolle mit Ball am ZOM (Kürzel „F“) ist „Freie Rolle“ angenommen. Der genaue FM27-Name ist unbestätigt (in `lang_db` fehlen u. a. die IDs 1810, 1826, 1828–1833, 1848, 1870).
 - ~~**Unbekannter Einfluss der Spieleranweisungen**~~ geklärt: ja, sie verändern ihn (Punkt 27). War: Ob individuelle Spieleranweisungen die Unterblöcke verändern und damit den Fingerabdruck brechen, ist ungeprüft.
@@ -608,7 +608,7 @@ Stand 15.11.: **Teile 1, 2, 2b und 3 sind gebaut und in `main`**, siehe „Was b
 3. ~~Branch `programm-entwurf` nach `main` übernehmen~~ erledigt am 15.11. (in `main` gemergt).
 4. **Zurückgestellte Kleinigkeiten aus Teil 1** (nur auf Wunsch des Nutzers):
    - ~~Rollenbeschriftungen auf dem Spielfeld überlappen bei benachbarten Spielern~~ erledigt (Punkt 26).
-   - `app.main` zeigt die WebView2-Meldung bei jedem Startfehler, auch bei einem anderen.
+   - ~~`app.main` zeigt die WebView2-Meldung bei jedem Startfehler~~ behoben (Punkt 26, eigene Meldung `START_FAILED`).
    - Die nachgestellte `Api` des Entwicklermodus (`?dev=1`, rund 12 Zeilen) wird mit ausgeliefert.
    - Alte Spielstände (China 2028) brauchen rund 160 s; es gibt keinen Zwischenspeicher.
    - Die Wahl aus Schritt 3 überschreibt bei jedem Start die gemerkten sichtbaren Bereiche (so im Plan; ggf. die letzte Wahl vorbelegen).
