@@ -11,7 +11,7 @@ from dataclasses import dataclass
 
 import zstandard
 
-from . import extract
+from . import extract, paths
 
 SKIP_SAVE = re.compile(r'backup|auto ?save', re.I)      # Sicherungen des Spiels
 TAIL_BYTES = 4 * 1024 * 1024                            # das Inhaltsverzeichnis steht am Dateiende
@@ -41,10 +41,11 @@ def list_saves(folder):
 
 
 def default_saves_dir():
-    """Der games-Ordner unter Dokumente\\Sports Interactive\\Football Manager* mit dem jüngsten Spielstand."""
-    docs = os.path.join(os.path.expanduser('~'), 'Documents', 'Sports Interactive')
+    """Der games-Ordner unter Dokumente\\Sports Interactive\\Football Manager* mit dem jüngsten Spielstand
+    (unter Linux auch im Proton-Präfix des Spiels, siehe paths.documents_dirs)."""
     best, best_time = None, ''
-    for folder in glob.glob(os.path.join(docs, 'Football Manager*', 'games')):
+    folders = [f for docs in paths.documents_dirs() for f in glob.glob(os.path.join(docs, 'Football Manager*', 'games'))]
+    for folder in folders:
         found = list_saves(folder)
         if found and found[0].saved > best_time:
             best, best_time = folder, found[0].saved

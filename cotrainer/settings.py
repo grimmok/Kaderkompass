@@ -1,8 +1,10 @@
-"""Programmeinstellungen des Nutzers in %APPDATA%\\Kaderkompass\\settings.json."""
+"""Programmeinstellungen des Nutzers in %APPDATA%\\Kaderkompass\\settings.json (Linux: ~/.config/Kaderkompass)."""
 import json
 import os
 import shutil
 from dataclasses import asdict, dataclass
+
+from . import paths
 
 THEMES = {'dark', 'light'}
 INFO_LEVELS = {'aus', 'scoutbericht', 'werte'}
@@ -22,7 +24,7 @@ OLD_APP_DIR = 'Co-Trainer'          # Name bis Version 1.0.1
 
 
 def _appdata():
-    return os.environ.get('APPDATA') or os.path.join(os.path.expanduser('~'), 'AppData', 'Roaming')
+    return paths.config_dir()
 
 
 def settings_path():

@@ -1,2 +1,5 @@
 # tools/third_party.py schreibt LF
 THIRD_PARTY_LICENSES.txt text eol=lf
+THIRD_PARTY_LICENSES-linux.txt text eol=lf
+# Shell-Skript: unter Windows ausgecheckt sonst mit CRLF und unter Linux nicht ausführbar
+*.sh text eol=lf

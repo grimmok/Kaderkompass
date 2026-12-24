@@ -1,14 +1,19 @@
-"""Programmfenster: zeigt cotrainer/ui/index.html in einem Edge-WebView2-Fenster (pywebview)."""
+"""Programmfenster: zeigt cotrainer/ui/index.html mit pywebview an – unter Windows in Edge WebView2, unter Linux
+in Qt WebEngine (PySide6)."""
 import os
+import shutil
 import socket
+import subprocess
 import sys
 
-from . import settings
+from . import paths, settings
 from .api import Api
 
 UI_PORT = 47127         # fester Port: die Oberfläche merkt sich ihren Zustand pro Adresse (localStorage)
 WEBVIEW2_MISSING = ('Kaderkompass braucht die Microsoft-Edge-WebView2-Laufzeit. Sie ist bei Windows 10/11 normalerweise '
                     'vorhanden. Bitte über Windows Update oder von microsoft.com nachinstallieren.')
+QT_MISSING = ('Kaderkompass braucht unter Linux Qt WebEngine (Python-Paket PySide6-WebEngine). Bitte die '
+              'Linux-Version von Kaderkompass aus dem Release verwenden oder PySide6-WebEngine nachinstallieren.')
 START_FAILED = ('Kaderkompass konnte nicht gestartet werden ({}). Bitte das Programm neu starten. Hilft das nicht, '
                 'bitte die Meldung auf GitHub melden.')
 WEBVIEW2_CLIENTS = ('{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}', '{2CD8A007-E189-409D-A2C8-9AF4EF3C72AA}',
@@ -26,6 +31,8 @@ def ui_path():
 
 def webview2_installed():
     """Ist eine WebView2-Laufzeit eingetragen? Ohne sie würde pywebview auf den alten Internet Explorer ausweichen."""
+    if not paths.IS_WINDOWS:
+        return True
     import winreg
     for root in (winreg.HKEY_LOCAL_MACHINE, winreg.HKEY_CURRENT_USER):
         for node in (r'SOFTWARE\WOW6432Node', 'SOFTWARE'):
@@ -40,9 +47,42 @@ def webview2_installed():
     return False
 
 
+def qt_installed():
+    """Unter Linux zeigt Qt WebEngine das Fenster; fehlt es, wiche pywebview auf GTK aus oder bräche ab."""
+    if paths.IS_WINDOWS:
+        return True
+    os.environ.setdefault('QT_API', 'pyside6')     # vor dem ersten Import von qtpy, sonst nähme es PyQt
+    try:
+        import qtpy  # noqa: F401
+        from qtpy import QtWebEngineWidgets  # noqa: F401
+    except Exception:
+        return False
+    return True
+
+
 def message_box(text):
-    import ctypes
-    ctypes.windll.user32.MessageBoxW(None, text, 'Kaderkompass', 0x10)
+    if paths.IS_WINDOWS:
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(None, text, 'Kaderkompass', 0x10)
+        return
+    # Linux: Meldung über zenity oder kdialog, sonst in die Konsole
+    for cmd in (['zenity', '--error', '--title=Kaderkompass', '--no-markup', f'--text={text}'],
+                ['kdialog', '--title', 'Kaderkompass', '--error', text]):
+        if shutil.which(cmd[0]):
+            try:
+                subprocess.run(cmd, check=False)
+                return
+            except OSError:
+                pass
+    print('Kaderkompass:', text, file=sys.stderr)
+
+
+def gui_options():
+    """Zusätzliche Angaben für webview.start: unter Linux immer Qt mit PySide6."""
+    if paths.IS_WINDOWS:
+        return {}
+    os.environ.setdefault('QT_API', 'pyside6')
+    return dict(gui='qt')
 
 
 def _port():
@@ -79,6 +119,9 @@ def main():
     if not webview2_installed():
         message_box(WEBVIEW2_MISSING)
         return
+    if not qt_installed():
+        message_box(QT_MISSING)
+        return
     import webview
     settings.take_over_old_folder()
     no_cache_for_window_files()
@@ -87,6 +130,6 @@ def main():
         api._window = webview.create_window('Kaderkompass', ui_path(), js_api=api, width=1280, height=860,
                                             min_size=(1000, 700), background_color='#0f1216')
         webview.start(private_mode=False, http_port=_port(),
-                      storage_path=os.path.join(os.path.dirname(settings.settings_path()), 'webview'))
+                      storage_path=os.path.join(os.path.dirname(settings.settings_path()), 'webview'), **gui_options())
     except Exception as e:
         message_box(START_FAILED.format(type(e).__name__))

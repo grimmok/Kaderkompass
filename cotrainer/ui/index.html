@@ -797,12 +797,16 @@ const CT={
 };
 window.CT=CT;
 
+// Linux: FM27 läuft über Proton, die Spielstände liegen im Proton-Ordner des Spiels (siehe cotrainer/paths.py)
+const DIR_HINT=/Linux/.test(navigator.userAgent)&&!/Windows/.test(navigator.userAgent)
+ ?'…/steamapps/compatdata/4530370/pfx/drive_c/users/steamuser/Documents/Sports Interactive/Football Manager 27/games'
+ :'…\\Dokumente\\Sports Interactive\\Football Manager 26\\games';
 function drawWizard(){const st=W.state||{},el=document.getElementById('wizard');let h='';
  const back=DATA?'<button class="btn" onclick="show(\'app\')">Zurück zur Analyse</button>':'<span></span>';
  if(W.view==='boot')h=`<p class="muted">${esc(W.error||'Kaderkompass wird gestartet …')}</p>`;
  else if(W.view==='s1')h=`<div class="stepn">Schritt 1 von 3</div><h2>Wo liegen deine Football-Manager-Spielstände?</h2>
   ${st.notice?`<div class="warnbox" style="margin:0 0 14px">${esc(st.notice)}</div>`:''}
-  <div class="row"><input id="dir" style="flex:1" value="${esc(W.dirVal)}" placeholder="…\\Dokumente\\Sports Interactive\\Football Manager 26\\games" onchange="checkDir(this.value.trim())">
+  <div class="row"><input id="dir" style="flex:1" value="${esc(W.dirVal)}" placeholder="${DIR_HINT}" onchange="checkDir(this.value.trim())">
   <button class="btn" onclick="browseDir()">Durchsuchen…</button></div>
   <p class="msg ${W.dirMsg?(W.dirOk?'ok':'err'):''}">${esc(W.dirMsg||'Der Ordner wird gemerkt. Spielstände werden nur gelesen, nie verändert.')}</p>
   <div class="wzf">${back}<button class="btn pri" onclick="dirNext()">Weiter</button></div>`;

@@ -1,6 +1,6 @@
 # Kaderkompass (früher „Co-Trainer“ und „FM-Scout“)
 
-Windows-Programm, das einen Football-Manager-27-Spielstand (`.fm`) liest und Kader, Transfers, Taktik und Training analysiert. Projektstand, Format-Details und offene Punkte stehen in [HANDOFF.md](HANDOFF.md). Lies diese Datei zuerst. Das freigegebene Design steht in [docs/superpowers/specs/2026-11-09-fm-scout-app-design.md](docs/superpowers/specs/2026-11-09-fm-scout-app-design.md).
+Programm für Windows und Linux, das einen Football-Manager-27-Spielstand (`.fm`) liest und Kader, Transfers, Taktik und Training analysiert. Projektstand, Format-Details und offene Punkte stehen in [HANDOFF.md](HANDOFF.md). Lies diese Datei zuerst. Das freigegebene Design steht in [docs/superpowers/specs/2026-11-09-fm-scout-app-design.md](docs/superpowers/specs/2026-11-09-fm-scout-app-design.md).
 
 ## Feste Regeln
 
@@ -27,7 +27,9 @@ Windows-Programm, das einen Football-Manager-27-Spielstand (`.fm`) liest und Kad
 - **Kontrolllauf in der Konsole:** `.venv\Scripts\python -m cotrainer.extract [Pfad.fm | Nummer]`, `--list` zeigt die Spielstände mit Nummer, `--dump Datei.json` schreibt das Ergebnis. Zum Prüfen einzelner Spieler die Umgebungsvariable `FMS_DEBUG=Name1,Name2` setzen. Dann werden Rohwerte inkl. CA/PA in die Konsole geschrieben; diese Werte nur zur Kontrolle verwenden, nie in die Oberfläche übernehmen. `FMS_ROLES=1` gibt die Rollen-Fingerabdrücke aus.
 - **Oberfläche:** `cotrainer/ui/index.html` (Vanilla JS). Änderungen an der Oberfläche immer dort vornehmen. Die Taktiklogik (Bereiche, Verursacher) liegt in `cotrainer/ui/taktik.js`, die Suche der Transfervorschläge in `cotrainer/ui/suche.js` (beide mit Tests in `tests/js/`; neue Skripte auch in `build.ps1` eintragen). Python und Oberfläche reden über `cotrainer/api.py` (Methoden der Klasse `Api`) und das JS-Objekt `CT`.
 - **Oberfläche im Browser prüfen:** einmal `.venv\Scripts\python -m cotrainer.extract --dump cotrainer/ui/dev-data.json` (Datei ist in `.gitignore`), dann die Vorschau „fmscout“ (`.claude/launch.json`, Port 8765) starten und `http://127.0.0.1:8765/cotrainer/ui/index.html?dev=1&v=<irgendwas>` laden. Ohne `v=` kommt eine gecachte Seite. Im Entwicklermodus stellt die Seite Python nach (`cotrainer/ui/dev.js`, wird nicht mitgeliefert). Danach die Konsole auf Fehler prüfen.
+- **Linux:** Alles Plattformabhängige steht in `cotrainer/paths.py` (Proton-Präfix, Steam-Bibliotheken, `~/.config`) und `cotrainer/app.py` (Qt WebEngine aus PySide6 statt WebView2). Pfade nie fest als Windows-Pfad schreiben, sondern über `paths`. Umgebung: `uv venv --python 3.12 .venv && uv pip install --python .venv -e ".[dev]"`, Start `.venv/bin/python -m cotrainer`, Tests `.venv/bin/python -m pytest tests -q -m "not save"`, bauen `./build.sh` → `dist/Kaderkompass` und `dist/Kaderkompass-linux-x86_64.tar.gz`. Die Lizenzliste für Linux ist `THIRD_PARTY_LICENSES-linux.txt`. Neue Skripte der Oberfläche auch in `build.sh` eintragen. Prüfen der gebauten Datei über `QTWEBENGINE_REMOTE_DEBUGGING=<Port>`.
 - Erkundungsskripte und entpackte Spielstand-Teile gehören in das Scratchpad, nicht in diesen Ordner.
 - Nutzerpfade:
   - Spielstände: `%USERPROFILE%\Documents\Sports Interactive\Football Manager 26\games\`
   - Spiel: `G:\SteamLibrary\steamapps\common\Football Manager 27`
+  - Linux-Rechner: Spielstände `~/.local/share/Steam/steamapps/compatdata/4530370/pfx/drive_c/users/steamuser/Documents/Sports Interactive/Football Manager 27/games`, Spiel `~/.local/share/Steam/steamapps/common/Football Manager 27`

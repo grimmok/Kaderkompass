@@ -2,6 +2,7 @@
 import importlib.util
 import re
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,10 @@ ROOT = Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location('third_party', ROOT / 'tools' / 'third_party.py')
 tp = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(tp)
+WINDOWS = sys.platform == 'win32'
+NOTICES = ROOT / ('THIRD_PARTY_LICENSES.txt' if WINDOWS else 'THIRD_PARTY_LICENSES-linux.txt')
+# Windows: Fenster über pythonnet/WebView2; Linux: Qt WebEngine aus PySide6, über qtpy
+GUI_DISTS = {'pythonnet'} if WINDOWS else {'pyside6-webengine', 'pyside6-addons', 'pyside6-essentials', 'shiboken6', 'qtpy'}
 
 
 def norm(name):
@@ -18,8 +23,9 @@ def norm(name):
 
 def test_runtime_dists_closure():
     names = {norm(d.metadata['Name']) for d in tp.runtime_dists()}
-    assert {'fmsave', 'pywebview', 'zstandard', 'backports-zstd', 'pythonnet', 'bottle', 'proxy-tools'} <= names
-    assert not names & {'cotrainer', 'pytest', 'pyinstaller', 'packaging'}
+    assert {'fmsave', 'pywebview', 'zstandard', 'backports-zstd', 'bottle', 'proxy-tools'} | GUI_DISTS <= names
+    # packaging gehört unter Windows nicht dazu; unter Linux braucht qtpy es zur Laufzeit
+    assert not names & {'cotrainer', 'pytest', 'pyinstaller'} | ({'packaging'} if WINDOWS else set())
 
 
 def test_license_text_falls_back_to_metadata():
@@ -29,6 +35,7 @@ def test_license_text_falls_back_to_metadata():
     assert t.startswith('Kein Lizenztext im Paket enthalten.') and 'MIT' in t and 'github.com/jtushman/proxy_tools' in t
 
 
+@pytest.mark.skipif(not WINDOWS, reason='clr_loader gibt es nur unter Windows')
 def test_license_name_from_text_when_metadata_is_silent():
     # clr_loader nennt keine Lizenz in den Paketangaben, liefert aber den MIT-Text mit
     d = next(d for d in tp.runtime_dists() if norm(d.metadata['Name']) == 'clr-loader')
@@ -47,13 +54,15 @@ def test_render_order_and_blocks():
 
 
 def test_checked_in_notices_match_installed_versions():
-    t = (ROOT / 'THIRD_PARTY_LICENSES.txt').read_text(encoding='utf-8')
+    t = NOTICES.read_text(encoding='utf-8')
     for d in tp.runtime_dists():
         assert f"{d.metadata['Name']} {d.version} – " in t, d.metadata['Name']
-    assert not re.search(r'Users\\[A-Za-z]', t)          # keine Pfade aus dem eigenen Rechner
+    assert not re.search(r'Users\\[A-Za-z]|/home/', t)          # keine Pfade aus dem eigenen Rechner
 
 
-NATIVE_HEADS = ('OpenSSL 3', 'libffi', 'Expat', 'libmpdec', 'Microsoft WebView2 SDK 1.0.3856.49', 'PyInstaller')
+NATIVE_HEADS = (('OpenSSL 3', 'libffi', 'Expat', 'libmpdec', 'Microsoft WebView2 SDK 1.0.3856.49', 'PyInstaller') if WINDOWS
+                else ('OpenSSL 3', 'libffi', 'Expat', 'libmpdec', 'Qt 6 und Qt WebEngine', 'GNU General Public License 3',
+                      'PyInstaller'))
 
 
 def test_render_includes_native_libraries_and_pyinstaller():
@@ -67,11 +76,12 @@ def test_render_includes_native_libraries_and_pyinstaller():
     for name in NATIVE_HEADS:
         assert any(h.startswith(name) for h in heads[i_py + 1:]), name
     for title, text in tp.native_blocks():
-        assert len(text) > 500 and ('Permission' in text or 'Redistribution' in text or 'Apache License' in text), title
+        assert len(text) > 500 and ('Permission' in text or 'Redistribution' in text or 'Apache License' in text
+                                    or 'GENERAL PUBLIC LICENSE' in text), title
 
 
 def test_checked_in_notices_cover_native_libraries():
-    t = (ROOT / 'THIRD_PARTY_LICENSES.txt').read_text(encoding='utf-8')
+    t = NOTICES.read_text(encoding='utf-8')
     for name in NATIVE_HEADS:
         assert '\n' + name in t, name
 
@@ -81,12 +91,19 @@ def test_build_excludes_build_time_modules():
     ps = (ROOT / 'build.ps1').read_text(encoding='utf-8')
     for mod in ('setuptools', 'packaging', '_distutils_hack'):
         assert f'--exclude-module {mod}' in ps, mod
+    # Linux: qtpy braucht packaging zur Laufzeit, also nur setuptools weglassen
+    sh = (ROOT / 'build.sh').read_text(encoding='utf-8')
+    for mod in ('setuptools', '_distutils_hack'):
+        assert f'--exclude-module {mod}' in sh, mod
+    assert '--exclude-module packaging' not in sh
 
 
 def test_build_collects_licenses_before_tests():
     # sonst scheitert der Build nach einem Paket-Update an test_checked_in_notices_match_installed_versions
     ps = (ROOT / 'build.ps1').read_text(encoding='utf-8')
     assert ps.index('tools\\third_party.py') < ps.index('-m pytest')
+    sh = (ROOT / 'build.sh').read_text(encoding='utf-8')
+    assert sh.index('tools/third_party.py') < sh.index('-m pytest')
 
 
 def test_missing_root_package_is_an_error():
@@ -97,6 +114,7 @@ def test_missing_root_package_is_an_error():
 
 def test_generated_notices_keep_lf_in_git():
     # das Skript schreibt LF; ohne eol=lf meldet git die Datei nach jedem Build als geändert
-    r = subprocess.run(['git', 'check-attr', 'eol', '--', 'THIRD_PARTY_LICENSES.txt'], cwd=ROOT,
-                       capture_output=True, text=True, encoding='utf-8')
-    assert r.stdout.strip().endswith('eol: lf')
+    for name in ('THIRD_PARTY_LICENSES.txt', 'THIRD_PARTY_LICENSES-linux.txt', 'build.sh'):
+        r = subprocess.run(['git', 'check-attr', 'eol', '--', name], cwd=ROOT,
+                           capture_output=True, text=True, encoding='utf-8')
+        assert r.stdout.strip().endswith('eol: lf'), name
