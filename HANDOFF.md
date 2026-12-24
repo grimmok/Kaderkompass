@@ -1,6 +1,6 @@
 # Kaderkompass (früher „Co-Trainer“ und „FM-Scout“) – Übergabe
 
-Stand: 20.12.2026
+Stand: 24.12.2026
 
 
 > **Umbenennung (17.12.2026):** Das Programm heißt seit Version 1.0.2 **Kaderkompass** (vorher „Co-Trainer“; Grund: ein fremder BepInEx-Mod „FM27 Co-Trainer“). Ältere Abschnitte nennen noch den alten Namen. Repository: https://github.com/grimmok/Kaderkompass (alte Adresse leitet weiter). Einstellungen und Fensterspeicher werden beim ersten Start aus `%APPDATA%\Co-Trainer` kopiert, der alte Ordner bleibt. Python-Paket `cotrainer`, die Speicherschlüssel `cotrainer:…` und der Port 47127 bleiben unverändert.
@@ -35,7 +35,7 @@ Die Seite soll:
 | `cotrainer/plans.py` | Wochenpläne als FM27-Plandateien (`.fmf`) für den Ordner `schedules` (Export-Knopf auf der Trainingsseite, Punkt 36). AES-128-CTR in reinem Python, zstd über `zstandard`. |
 | `cotrainer/packing.py` | Packt den Transferpool für die Übergabe an die Oberfläche (`pack_pool`, nach `guard.assert_public`); ausgepackt wird mit `SUCHE.unpackPool` in `suche.js` (Punkt 37). |
 | `cotrainer/familiarity.py` | Eingeübte Taktik (im Spiel „Taktische Effektivität“) aus Mannschaftssatz und Spielerdatensätzen. |
-| `tests/` | 256 Tests (pytest); 29 davon brauchen echte Spielstände (Marke `save`). |
+| `tests/` | 288 Tests (pytest); 29 davon brauchen echte Spielstände (Marke `save`). |
 | `build.ps1` | Führt die Tests aus und baut `dist\Co-Trainer.exe` (PyInstaller, eine Datei). |
 | `pyproject.toml` | Paketdaten und Abhängigkeiten (`zstandard`, `pywebview`; Entwicklung: `pytest`, `pyinstaller`). Python ≥ 3.12 in `.venv`. |
 | `config.json` | Nur noch Entwicklerhilfe für Kontrollläufe in der Konsole (Trainerprofil und Taktik pro Verein aus Screenshots). Das Programm benutzt sie nicht. |
@@ -334,6 +334,13 @@ Nutzerdaten:
     - **Noch offen:** 4/02 (ohne sichtbare Anweisung), 4/04, 9/04, 9/08; weitere Möglichkeiten von „Aufbauspiel“ (keine Liste auf den Bildern). Unbestätigt: ob eine ganz neue Taktik (alle Bits 0 außer Mittlerer Block) im Spiel wirklich Zeitspiel „Seltener“ zeigt.
     - **Gewichtung (`INSTR` in `index.html`, eigene Einschätzung wie die übrigen Einträge):** Viel höher (wie Höher, stärker), Viel tiefer (IV Kopfball, Stellungsspiel, Kraft), Dribbling Häufiger, Fernschüsse Fordern, Hohe und Kraftvolle Flanken, Flanken verhindern (AV) und zulassen (IV, TW hohe Bälle).
 
+44. **Version 1.2.0 veröffentlicht (24.12., auf Wunsch des Nutzers).** Inhalt: Punkte 42 und 43 (Punkt 41 ändert für den Nutzer nichts Sichtbares und steht nicht im Release-Text). Version-Commit `df1f107`, Tag `v1.2.0`.
+    - Vorher die ganze Suite in sieben Teilen nebeneinander: 288 Tests grün (259 ohne Spielstand, 29 mit). `.\build.ps1` aus Bash mit `powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1` starten: Im PowerShell-Werkzeug macht jede Umleitung (`2>&1`, `*>`) aus den Meldungen von PyInstaller einen Fehler, und das Skript bricht wegen `$ErrorActionPreference = 'Stop'` ab.
+    - `.exe` geprüft (Kopie von `%APPDATA%\Kaderkompass`, WebView2-Debugport, Skript `exe4.mjs` im Scratchpad, wie `exe3.mjs` plus Zählung „gerade gewechselt“): Version 1.2.0, Osijek (19.7., 140.441 Spieler) in 70 s, 0 unbekannte Rollen, alle Teamanweisungen gelesen, Suche „riquelme“, Spielerprofil, 40.155 Spieler im Pool „gerade gewechselt“ (10 in der ersten Tabelle), keine Konsolenfehler, Spielstand unverändert. Export der Pläne nicht ausgelöst.
+    - Release https://github.com/grimmok/Kaderkompass/releases/tag/v1.2.0 („Kaderkompass 1.2“, Latest), `Kaderkompass.exe` 12,9 MB, SHA-256 `c763254caa2d8cb296fa09e2b58687bf79b6d96a2984715f6a788551ba626952`; über `releases/latest/download` ohne Anmeldung heruntergeladen und Prüfsumme verglichen.
+    - Discord-Texte in `docs/release/ankuendigung-1.2.md` (Antwort im Thread, Zeile „Stand“ im ersten Beitrag, neuer Beitrag in #downloads mit `vorschau-1.1.png`). Posten macht der Nutzer.
+    - **Fremdes Projekt mit Übernahmen (24.12.):** https://github.com/hennischd/fm-assistantcoach („CoTrainer“, BepInEx-Plugin, liest das laufende Spiel) übernimmt laut eigener `NOTICE.md` aus Kaderkompass die Trainingsbereiche mit Positionen, Attributen, Reihenfolge je Stil und den Grenzen 0,3 und 11,5 (`server/src/cotrainer/schedule.py`) sowie die Stil-Tabelle (`styles.py`). MIT-Lizenz und Copyright sind beigelegt, rechtlich in Ordnung. Im README, auf der Seite und im Discord-Post fehlt der Hinweis; der Nutzer bittet im Discord-Thread freundlich um einen Link. Sonst ist nichts übernommen (geprüft am Stand `939810a`).
+
 ## Erkenntnisse zum Spielstand-Format
 
 ### Container
@@ -580,9 +587,9 @@ Grundlage: `Trainertest 2.fm` (unverändert) gegen `Trainertest 2 traainer.fm` (
 
 ## Nächste Schritte
 
-### Zuerst (Stand 20.12.)
+### Zuerst (Stand 24.12.)
 
-Stand 20.12.: `main` = `origin/main`, alles gepusht. Zuletzt erledigt: Wechselchance für gerade gewechselte Spieler (Punkt 42) und alle Teamanweisungen aus den Testspielständen „KK 0“ bis „KK 25“ (Punkt 43). Die Testspielstände „KK …“ braucht kein Test; der Nutzer kann sie löschen. Seit 1.1.0 ist kein Release erschienen; die Punkte 42 und 43 kämen in die nächste Version (1.1.1 oder 1.2.0, Ablauf wie in Punkt 6).
+Stand 24.12.: **Version 1.2.0 veröffentlicht** (Punkt 44) mit Wechselchance für gerade gewechselte Spieler (Punkt 42) und allen Teamanweisungen (Punkt 43). Offen: Discord-Beiträge nach `docs/release/ankuendigung-1.2.md` posten (Nutzer). Die Testspielstände „KK …“ braucht kein Test; der Nutzer kann sie löschen.
 
 
 1. ~~Spielstand aus dem aktualisierten Spiel prüfen~~ erledigt (Punkt 23).
