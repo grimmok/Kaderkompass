@@ -338,7 +338,7 @@ Nutzerdaten:
     - Vorher die ganze Suite in sieben Teilen nebeneinander: 288 Tests grün (259 ohne Spielstand, 29 mit). `.\build.ps1` aus Bash mit `powershell -NoProfile -ExecutionPolicy Bypass -File build.ps1` starten: Im PowerShell-Werkzeug macht jede Umleitung (`2>&1`, `*>`) aus den Meldungen von PyInstaller einen Fehler, und das Skript bricht wegen `$ErrorActionPreference = 'Stop'` ab.
     - `.exe` geprüft (Kopie von `%APPDATA%\Kaderkompass`, WebView2-Debugport, Skript `exe4.mjs` im Scratchpad, wie `exe3.mjs` plus Zählung „gerade gewechselt“): Version 1.2.0, Osijek (19.7., 140.441 Spieler) in 70 s, 0 unbekannte Rollen, alle Teamanweisungen gelesen, Suche „riquelme“, Spielerprofil, 40.155 Spieler im Pool „gerade gewechselt“ (10 in der ersten Tabelle), keine Konsolenfehler, Spielstand unverändert. Export der Pläne nicht ausgelöst.
     - Release https://github.com/grimmok/Kaderkompass/releases/tag/v1.2.0 („Kaderkompass 1.2“, Latest), `Kaderkompass.exe` 12,9 MB, SHA-256 `c763254caa2d8cb296fa09e2b58687bf79b6d96a2984715f6a788551ba626952`; über `releases/latest/download` ohne Anmeldung heruntergeladen und Prüfsumme verglichen.
-    - Discord-Texte in `docs/release/ankuendigung-1.2.md` (Antwort im Thread, Zeile „Stand“ im ersten Beitrag, neuer Beitrag in #downloads mit `vorschau-1.1.png`). Posten macht der Nutzer.
+    - Discord-Texte in `docs/release/ankuendigung-1.2.md` (Antwort im Thread, Zeile „Stand“ im ersten Beitrag, neuer Beitrag in #downloads mit `vorschau-1.1.png`). **Vom Nutzer gepostet (24.12.).**
     - **Fremdes Projekt mit Übernahmen (24.12.):** https://github.com/hennischd/fm-assistantcoach („CoTrainer“, BepInEx-Plugin, liest das laufende Spiel) übernimmt laut eigener `NOTICE.md` aus Kaderkompass die Trainingsbereiche mit Positionen, Attributen, Reihenfolge je Stil und den Grenzen 0,3 und 11,5 (`server/src/cotrainer/schedule.py`) sowie die Stil-Tabelle (`styles.py`). MIT-Lizenz und Copyright sind beigelegt, rechtlich in Ordnung. Im README, auf der Seite und im Discord-Post fehlt der Hinweis; der Nutzer bittet im Discord-Thread freundlich um einen Link. Sonst ist nichts übernommen (geprüft am Stand `939810a`).
 
 ## Erkenntnisse zum Spielstand-Format
@@ -589,7 +589,7 @@ Grundlage: `Trainertest 2.fm` (unverändert) gegen `Trainertest 2 traainer.fm` (
 
 ### Zuerst (Stand 24.12.)
 
-Stand 24.12.: **Version 1.2.0 veröffentlicht** (Punkt 44) mit Wechselchance für gerade gewechselte Spieler (Punkt 42) und allen Teamanweisungen (Punkt 43). Offen: Discord-Beiträge nach `docs/release/ankuendigung-1.2.md` posten (Nutzer). Die Testspielstände „KK …“ braucht kein Test; der Nutzer kann sie löschen.
+Stand 24.12.: **Version 1.2.0 veröffentlicht** (Punkt 44) mit Wechselchance für gerade gewechselte Spieler (Punkt 42) und allen Teamanweisungen (Punkt 43). Die Discord-Beiträge hat der Nutzer gepostet. Als Nächstes: Rückmeldungen aus Thread und GitHub-Issues einordnen (Punkt 7), dann die Punkte unter 5 mit dem Nutzer. Die Testspielstände „KK …“ braucht kein Test; der Nutzer kann sie löschen.
 
 
 1. ~~Spielstand aus dem aktualisierten Spiel prüfen~~ erledigt (Punkt 23).
