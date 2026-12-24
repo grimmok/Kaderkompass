@@ -70,12 +70,8 @@ def print_saves():
 def find_lang_db(cfg):
     if cfg.get('lang_db') and os.path.exists(cfg['lang_db']):
         return cfg['lang_db']
-    roots = []
-    for drv in 'CDEFGHIJ':
-        for sub in (r'SteamLibrary\steamapps\common', r'Steam\steamapps\common',
-                    r'Program Files (x86)\Steam\steamapps\common', r'Program Files\Steam\steamapps\common'):
-            roots.append(f'{drv}:\\{sub}')
-    for r in roots:
+    from . import paths
+    for r in paths.steam_common_dirs():
         for game in ('Football Manager 27', 'Football Manager 2027'):
             dbs = glob.glob(os.path.join(r, game, 'shared', 'data', 'database', 'db', '*', '*_fm', 'lang_db.dat'))
             if dbs:

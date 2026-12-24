@@ -11,6 +11,8 @@ import struct
 
 import zstandard
 
+from . import paths
+
 CODES = {
     'Passstil': 0, 'Spielaufbau': 1, 'Chancen kreieren': 2, 'Formation mit Ball': 3, 'Pressinglinie': 4,
     'Pressingintensität': 5, 'Pressingfalle': 6, 'Formation ohne Ball': 7,
@@ -152,9 +154,11 @@ def schedules_dir(saves_dir, docs=None):
         path = os.path.join(parent, 'schedules')
         os.makedirs(path, exist_ok=True)
         return path
-    docs = docs or os.path.join(os.path.expanduser('~'), 'Documents', 'Sports Interactive')
-    found = sorted(glob.glob(os.path.join(docs, 'Football Manager*', 'schedules')), reverse=True)
-    return found[0] if found else None
+    for d in [docs] if docs else paths.documents_dirs():
+        found = sorted(glob.glob(os.path.join(d, 'Football Manager*', 'schedules')), reverse=True)
+        if found:
+            return found[0]
+    return None
 
 
 def export(folder, plans):

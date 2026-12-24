@@ -1,4 +1,8 @@
 import os
+import sys
+
+import pytest
+
 from cotrainer import settings as st
 
 
@@ -36,9 +40,19 @@ def test_file_that_is_not_an_object_gives_defaults(tmp_path):
     assert st.load(str(p)) == st.Settings()
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="nur Windows")
 def test_path_is_under_appdata(monkeypatch):
     monkeypatch.setenv("APPDATA", r"C:\Users\x\AppData\Roaming")
     assert st.settings_path() == r"C:\Users\x\AppData\Roaming\Kaderkompass\settings.json"
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="nur Linux")
+def test_path_is_under_xdg_config_home(monkeypatch, tmp_path):
+    monkeypatch.setenv("XDG_CONFIG_HOME", "/home/x/.konfig")
+    assert st.settings_path() == "/home/x/.konfig/Kaderkompass/settings.json"
+    monkeypatch.delenv("XDG_CONFIG_HOME")
+    monkeypatch.setattr(os.path, "expanduser", lambda p: str(tmp_path))
+    assert st.settings_path() == str(tmp_path / ".config" / "Kaderkompass" / "settings.json")
 
 
 def _old(tmp_path):
@@ -50,7 +64,7 @@ def _old(tmp_path):
 
 
 def test_takes_over_the_folder_of_the_old_name(monkeypatch, tmp_path):
-    monkeypatch.setenv("APPDATA", str(tmp_path))
+    monkeypatch.setenv("APPDATA", str(tmp_path)); monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))   # Windows / Linux
     old = _old(tmp_path)
     assert st.take_over_old_folder() is True
     new = tmp_path / "Kaderkompass"
@@ -61,14 +75,14 @@ def test_takes_over_the_folder_of_the_old_name(monkeypatch, tmp_path):
 
 
 def test_takes_over_nothing_when_new_folder_exists_or_old_is_missing(monkeypatch, tmp_path):
-    monkeypatch.setenv("APPDATA", str(tmp_path))
+    monkeypatch.setenv("APPDATA", str(tmp_path)); monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))   # Windows / Linux
     assert st.take_over_old_folder() is False and not (tmp_path / "Kaderkompass").exists()
     _old(tmp_path); (tmp_path / "Kaderkompass").mkdir()
     assert st.take_over_old_folder() is False and not (tmp_path / "Kaderkompass" / "settings.json").exists()
 
 
 def test_failed_copy_leaves_no_half_folder(monkeypatch, tmp_path):
-    monkeypatch.setenv("APPDATA", str(tmp_path))
+    monkeypatch.setenv("APPDATA", str(tmp_path)); monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))   # Windows / Linux
     _old(tmp_path)
     def broken(src, dst, **kw):
         os.makedirs(os.path.join(dst, "webview")); raise OSError("gesperrt")   # halb kopiert

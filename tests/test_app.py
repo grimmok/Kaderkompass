@@ -1,4 +1,5 @@
 import os
+import sys
 import socket
 import time
 import urllib.request
@@ -24,7 +25,7 @@ def test_ui_path_in_frozen_app(monkeypatch, tmp_path):
 def fake_gui(monkeypatch, tmp_path):
     """Kein echtes Fenster: zeichnet auf, womit pywebview aufgerufen würde."""
     seen = {"boxes": []}
-    monkeypatch.setenv("APPDATA", str(tmp_path))
+    monkeypatch.setenv("APPDATA", str(tmp_path)); monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))   # Windows / Linux
     monkeypatch.setattr(app, "message_box", seen["boxes"].append)
     monkeypatch.setattr(app, "webview2_installed", lambda: True)
     monkeypatch.setattr(webview, "create_window", lambda *a, **k: seen.update(window=(a, k)) or "fenster")
@@ -113,3 +114,16 @@ def test_window_files_are_never_cached(keep_static_file):
 def test_main_switches_off_caching_before_start(fake_gui, keep_static_file):
     app.main()
     assert getattr(bottle.static_file, "no_cache", False)
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="nur Linux")
+def test_linux_uses_qt_window(fake_gui):
+    app.main()
+    assert fake_gui["start"]["gui"] == "qt" and os.environ["QT_API"] == "pyside6"
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="nur Linux")
+def test_missing_qt_shows_message_instead_of_window(fake_gui, monkeypatch):
+    monkeypatch.setattr(app, "qt_installed", lambda: False)
+    app.main()
+    assert "window" not in fake_gui and "Qt WebEngine" in fake_gui["boxes"][0]

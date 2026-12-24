@@ -10,7 +10,11 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
-dependencies = ["zstandard", "pywebview", "fmsave==0.18.7"]
+dependencies = [
+    "zstandard", "pywebview", "fmsave==0.18.7",
+    # Linux: das Fenster zeigt Qt WebEngine (LGPL-3.0); qtpy wählt PySide6 (QT_API=pyside6, siehe app.py)
+    "PySide6-WebEngine; sys_platform == 'linux'", "qtpy; sys_platform == 'linux'",
+]
 
 [project.optional-dependencies]
 dev = ["pytest", "pyinstaller"]

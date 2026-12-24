@@ -1,7 +1,8 @@
-"""Sammelt die Lizenztexte aller Pakete, die in Kaderkompass.exe gebündelt werden, plus Python.
+"""Sammelt die Lizenztexte aller Pakete, die in Kaderkompass.exe bzw. der Linux-Version gebündelt werden, plus Python.
 
 Aufruf (aus dem Projektordner, mit der Entwicklungsumgebung): .venv\\Scripts\\python tools\\third_party.py
-Schreibt THIRD_PARTY_LICENSES.txt; build.ps1 ruft das vor dem Bauen auf und packt die Datei mit ein.
+(Linux: .venv/bin/python tools/third_party.py). Schreibt unter Windows THIRD_PARTY_LICENSES.txt, unter Linux
+THIRD_PARTY_LICENSES-linux.txt; build.ps1 und build.sh rufen das vor dem Bauen auf und packen die Datei mit ein.
 """
 import importlib.metadata as md
 import os
@@ -12,9 +13,12 @@ import sys
 from packaging.markers import Marker
 
 RULE = '=' * 70
+IS_WINDOWS = sys.platform == 'win32'
+OUT = 'THIRD_PARTY_LICENSES.txt' if IS_WINDOWS else 'THIRD_PARTY_LICENSES-linux.txt'
 HEAD = ('Kaderkompass – Lizenzen der mitgelieferten Software\n\n'
         'Kaderkompass selbst steht unter der MIT-Lizenz (siehe LICENSE).\n'
-        'Die Datei Kaderkompass.exe enthält außerdem die folgende Software.\n')
+        + ('Die Datei Kaderkompass.exe enthält außerdem die folgende Software.\n' if IS_WINDOWS else
+           'Die Linux-Version von Kaderkompass enthält außerdem die folgende Software.\n'))
 LICENSE_FILE = re.compile(r'(^|/)(LICEN[CS]E|COPYING|NOTICE)[^/]*$', re.I)
 
 
@@ -92,13 +96,26 @@ LICENSES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'license
 # Bibliotheken ohne eigenes Python-Paket, die trotzdem in der .exe stecken (Analysis-00.toc von PyInstaller):
 # OpenSSL-DLLs und libffi-8.dll kommen mit Python, expat und libmpdec sind in pyexpat.pyd/_decimal.pyd eingebaut,
 # das WebView2 SDK liegt in pywebview (webview/lib). Texte aus den Originalquellen, siehe tools/licenses.
-NATIVE = [
+NATIVE_WINDOWS = [
     ('OpenSSL 3 (libcrypto-3-x64.dll, libssl-3-x64.dll) – Apache-2.0', 'apache-2.0.txt'),
     ('libffi (libffi-8.dll) – MIT', 'libffi.txt'),
     ('Expat (in pyexpat.pyd) – MIT', 'expat.txt'),
     ('libmpdec (in _decimal.pyd) – BSD-2-Clause', 'mpdecimal.txt'),
     ('Microsoft WebView2 SDK 1.0.3856.49 (in pywebview) – BSD-3-Clause', 'webview2-sdk.txt'),
 ]
+# Linux: Python von uv (python-build-standalone) hat OpenSSL, libffi, expat und libmpdec fest eingebaut.
+# Qt 6 und Qt WebEngine kommen als Bibliotheken aus PySide6 (LGPL-3.0, die auf der GPL-3.0 aufbaut).
+NATIVE_LINUX = [
+    ('OpenSSL 3 (in Python eingebaut) – Apache-2.0', 'apache-2.0.txt'),
+    ('libffi (in Python eingebaut) – MIT', 'libffi.txt'),
+    ('Expat (in Python eingebaut) – MIT', 'expat.txt'),
+    ('libmpdec (in Python eingebaut) – BSD-2-Clause', 'mpdecimal.txt'),
+    ('Qt 6 und Qt WebEngine (Bibliotheken aus PySide6) – LGPL-3.0. Qt WebEngine enthält Chromium; dessen Lizenzen '
+     'nennt https://doc.qt.io/qt-6/qtwebengine-licensing.html. Den Quelltext von Qt gibt es unter '
+     'https://download.qt.io/official_releases/qt/', 'lgpl-3.0.txt'),
+    ('GNU General Public License 3 (Grundlage der LGPL-3.0)', 'gpl-3.0.txt'),
+]
+NATIVE = NATIVE_WINDOWS if IS_WINDOWS else NATIVE_LINUX
 
 
 def native_blocks():
@@ -129,8 +146,17 @@ def render(dists, python_version, python_license, extras=()):
     return '\n'.join(parts)
 
 
-def main(out='THIRD_PARTY_LICENSES.txt'):
-    with open(os.path.join(sys.base_prefix, 'LICENSE.txt'), encoding='utf-8') as fh:
+def python_license_path():
+    """LICENSE.txt von Python: unter Windows im Python-Ordner, unter Linux unter lib/python3.x."""
+    for path in (os.path.join(sys.base_prefix, 'LICENSE.txt'),
+                 os.path.join(sys.base_prefix, 'lib', f'python{sys.version_info[0]}.{sys.version_info[1]}', 'LICENSE.txt')):
+        if os.path.isfile(path):
+            return path
+    raise SystemExit('LICENSE.txt von Python nicht gefunden.')
+
+
+def main(out=OUT):
+    with open(python_license_path(), encoding='utf-8') as fh:
         py_license = fh.read()
     text = render(runtime_dists(), platform.python_version(), py_license, native_blocks())
     with open(out, 'w', encoding='utf-8', newline='\n') as fh:
